@@ -76,6 +76,27 @@ Content-Type: application/json
 DELETE {{baseUrl}}/api/staff/123
 Authorization: Bearer {{accessToken}}
 
+### Get a staff member's weekly schedule at one assigned location
+GET {{baseUrl}}/api/staff/123/locations/2/schedule
+Authorization: Bearer {{accessToken}}
+
+### Replace a staff member's weekly schedule at one assigned location
+PUT {{baseUrl}}/api/staff/123/locations/2/schedule
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "days": [
+    { "dayOfWeek": 1, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 2, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 3, "intervals": [{ "opensAt": "09:00:00", "closesAt": "13:00:00" }, { "opensAt": "14:00:00", "closesAt": "18:00:00" }] },
+    { "dayOfWeek": 4, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 5, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 6, "intervals": [] },
+    { "dayOfWeek": 7, "intervals": [] }
+  ]
+}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}
