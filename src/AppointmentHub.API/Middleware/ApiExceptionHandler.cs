@@ -1,5 +1,6 @@
 using AppointmentHub.Application.Organizations.Registration.Exceptions;
 using AppointmentHub.Application.Authentication.Login.Exceptions;
+using AppointmentHub.Application.Organizations.Staff.TimeOff.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -53,6 +54,20 @@ public sealed class ApiExceptionHandler(
                 Status = StatusCodes.Status409Conflict,
                 Title = "Conflict",
                 Detail = "An account with this email already exists.",
+                Instance = httpContext.Request.Path
+            };
+        }
+        else if (exception is StaffTimeOffConflictException)
+        {
+            logger.LogInformation(
+                "Staff time-off conflict at {Path}.",
+                httpContext.Request.Path);
+
+            problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Conflict",
+                Detail = "This time off overlaps an existing active entry.",
                 Instance = httpContext.Request.Path
             };
         }
