@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" role="img" aria-labelledby="title desc">
+  <title id="title">Proposed appointment statuses and actions</title>
+  <desc id="desc">Pending can be Confirmed or Cancelled. Confirmed can become InProgress or Cancelled. InProgress can become Completed. Confirmed can become NoShow only after scheduled end. Rescheduling is an action that updates the same Pending or Confirmed appointment and records old and new times without changing its status.</desc>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8b94b0"/></marker></defs>
+  <g font-family="Segoe UI" text-anchor="middle">
+    <rect x="50" y="106" width="140" height="58" rx="16" fill="#eef0ff" stroke="#cdd1fb"/><text x="120" y="141" font-size="15" font-weight="700" fill="#343a91">Pending</text>
+    <rect x="270" y="45" width="150" height="58" rx="16" fill="#e9f8f7" stroke="#bce9e5"/><text x="345" y="80" font-size="15" font-weight="700" fill="#087b7c">Confirmed</text>
+    <rect x="510" y="45" width="150" height="58" rx="16" fill="#fff3e9" stroke="#f4d8c0"/><text x="585" y="80" font-size="15" font-weight="700" fill="#a45723">InProgress</text>
+    <rect x="770" y="45" width="150" height="58" rx="16" fill="#edf7f0" stroke="#cce9d5"/><text x="845" y="80" font-size="15" font-weight="700" fill="#34744b">Completed</text>
+    <rect x="270" y="202" width="150" height="58" rx="16" fill="#fff0ef" stroke="#f4c9c4"/><text x="345" y="237" font-size="15" font-weight="700" fill="#a6453d">Cancelled</text>
+    <rect x="770" y="202" width="150" height="58" rx="16" fill="#f3efff" stroke="#ddd3fb"/><text x="845" y="237" font-size="15" font-weight="700" fill="#6346a5">NoShow</text>
+    <rect x="490" y="202" width="220" height="58" rx="13" fill="#fff7e6" stroke="#f4e3ba"/><text x="600" y="226" font-size="13" font-weight="700" fill="#8b641e">Reschedule action</text><text x="600" y="244" font-size="10" fill="#7b6a48">same record · status unchanged</text>
+  </g>
+  <g fill="none" stroke="#8b94b0" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M190 117 L263 87"/><path d="M190 153 L263 215"/><path d="M420 74 H502"/><path d="M660 74 H762"/>
+    <path d="M345 103 V194"/>
+    <path d="M345 103 C385 152 440 184 490 207" stroke-dasharray="5 5"/>
+    <path d="M190 153 C290 190 400 214 480 228" stroke-dasharray="5 5"/>
+    <path d="M520 202 C475 165 440 130 420 92" stroke-dasharray="5 5"/>
+    <path d="M345 103 C500 138 690 164 762 215" stroke-dasharray="5 5"/>
+  </g>
+  <text x="500" y="295" text-anchor="middle" font-family="Segoe UI" font-size="11" fill="#7b8498">Dashed: reschedule action or Confirmed → NoShow only after scheduled end.</text>
+  <text x="500" y="317" text-anchor="middle" font-family="Segoe UI" font-size="11" fill="#7b8498">Every accepted action is authorized, concurrency-checked, and recorded in history/audit.</text>
+</svg>

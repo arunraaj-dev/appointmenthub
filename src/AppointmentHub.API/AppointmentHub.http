@@ -1,0 +1,59 @@
+@baseUrl = https://localhost:7114
+@accessToken = paste-a-valid-login-access-token-here
+
+### Register an organization
+# Replace the placeholder email before sending. This creates real database records.
+POST {{baseUrl}}/api/organizations
+Content-Type: application/json
+
+{
+  "displayName": "Test Owner",
+  "email": "replace-with-unique-email@example.invalid",
+  "password": "ReplaceWithAUnique12CharPassword",
+  "organizationName": "Example Studio",
+  "businessType": "Salon",
+  "contactEmail": "contact@example.invalid",
+  "contactPhone": "+91-9000000000",
+  "locationName": "Main Studio",
+  "addressLine1": "1 Example Street",
+  "city": "Bengaluru",
+  "region": "Karnataka",
+  "postalCode": "560001",
+  "timeZoneId": "Asia/Kolkata",
+  "countryCode": "IN"
+}
+
+### Log in as an organization member
+# Replace the placeholders with credentials from a registered account.
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "registered-owner@example.invalid",
+  "password": "ReplaceWithTheRegisteredPassword"
+}
+
+### Get current organization (paste a valid login access token)
+GET {{baseUrl}}/api/organizations/me
+Authorization: Bearer {{accessToken}}
+
+### Get a location's weekly business-hours schedule
+GET {{baseUrl}}/api/organizations/me/locations/2/business-hours
+Authorization: Bearer {{accessToken}}
+
+### Replace a location's full weekly business-hours schedule
+PUT {{baseUrl}}/api/organizations/me/locations/2/business-hours
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "days": [
+    { "dayOfWeek": 1, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 2, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 3, "intervals": [{ "opensAt": "09:00:00", "closesAt": "13:00:00" }, { "opensAt": "14:00:00", "closesAt": "18:00:00" }] },
+    { "dayOfWeek": 4, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 5, "intervals": [{ "opensAt": "09:00:00", "closesAt": "17:00:00" }] },
+    { "dayOfWeek": 6, "intervals": [{ "opensAt": "10:00:00", "closesAt": "14:00:00" }] },
+    { "dayOfWeek": 7, "intervals": [] }
+  ]
+}

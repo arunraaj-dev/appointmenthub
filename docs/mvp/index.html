@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AppointmentHub product scope, workflow, and feature specifications.">
+  <title>AppointmentHub | MVP Blueprint</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/workflow.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="AppointmentHub MVP home">
+      <span class="brand-mark">A</span>
+      <span>AppointmentHub <small>MVP blueprint</small></span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#overview">Overview</a>
+      <a href="#roadmap">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#decisions">Decisions</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="overview">
+      <div class="hero-copy">
+        <p class="eyebrow">PRODUCT DESIGN · REVIEW DRAFT 0.1</p>
+        <h1>Appointments, organized.</h1>
+        <p class="hero-lede">A tenant-aware booking workspace for appointment-based businesses to manage their services, staff, availability, customers, and bookings.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#roadmap">Explore the feature plan</a>
+          <a class="button button-quiet" href="#decisions">Review open decisions</a>
+        </div>
+        <p class="draft-note"><strong>Planning artifact:</strong> proposed workflows and API contracts are for review, not implemented behavior or live API data. Nothing here creates a database or project.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="calendar-card">
+          <div class="calendar-head"><span>Availability</span><span class="calendar-dot"></span></div>
+          <div class="calendar-date">Your team, at a glance</div>
+          <div class="calendar-row"><i></i><span>Service setup</span><b>01</b></div>
+          <div class="calendar-row"><i></i><span>Staff schedules</span><b>02</b></div>
+          <div class="calendar-row"><i></i><span>Appointment flow</span><b>03</b></div>
+          <div class="calendar-footer"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-layout">
+      <aside class="side-nav" aria-label="On this page">
+        <p class="eyebrow">BLUEPRINT</p>
+        <a href="#product">Product</a>
+        <a href="#users">Users & permissions</a>
+        <a href="#release">MVP boundary</a>
+        <a href="#core-path">Core delivery order</a>
+        <a href="#roadmap">Feature roadmap</a>
+        <a href="#architecture">Request flow</a>
+        <a href="#data">Data concepts</a>
+        <a href="#verification">Delivery gates</a>
+        <a href="#decisions">Open decisions</a>
+      </aside>
+
+      <div class="content-column">
+        <section class="section-block" id="product">
+          <div class="section-heading">
+            <p class="eyebrow">01 · PRODUCT</p>
+            <h2>One workspace for appointment operations</h2>
+            <p>AppointmentHub is planned as a multi-tenant SaaS product. A tenant is an organization; its users, services, staff, customers, schedules, and appointments must remain isolated from other organizations.</p>
+          </div>
+          <div class="three-grid">
+            <article class="info-card accent-indigo"><span class="card-index">01</span><h3>Set up the business</h3><p>Capture organization identity, locations, timezone, and working hours before opening the booking workflow.</p></article>
+            <article class="info-card accent-cyan"><span class="card-index">02</span><h3>Prepare the team</h3><p>Publish services, assign staff, and define availability with exceptions and time off.</p></article>
+            <article class="info-card accent-coral"><span class="card-index">03</span><h3>Run appointments</h3><p>Book without conflicts, manage appointment states, and review operational activity.</p></article>
+          </div>
+          <div class="callout callout-info"><strong>Working product name:</strong> AppointmentHub. The name is provisional and can be changed before implementation.</div>
+        </section>
+
+        <section class="section-block" id="users">
+          <div class="section-heading">
+            <p class="eyebrow">02 · USERS & ACCESS</p>
+            <h2>Roles are enforced by the API</h2>
+            <p>Angular may tailor the experience, but it is never the authorization boundary. Every protected operation must verify identity, role, organization membership, and resource ownership server-side.</p>
+          </div>
+          <div class="role-grid">
+            <article class="role-card"><span class="role-label role-owner">CORE RELEASE</span><h3>Organization owner / admin</h3><p>Manages organization settings, locations, services, staff, customers, appointments, and permitted reports.</p></article>
+            <article class="role-card"><span class="role-label role-staff">CORE RELEASE</span><h3>Staff</h3><p>Views assigned appointments and schedule; may perform explicitly permitted availability and appointment actions.</p></article>
+            <article class="role-card role-muted"><span class="role-label role-later">LATER</span><h3>Customer</h3><p>Customer authentication and self-service booking are deferred until staff and organization workflows are verified.</p></article>
+            <article class="role-card role-muted"><span class="role-label role-later">LATER</span><h3>Super Admin</h3><p>Platform-wide organization management, plans, and subscription administration are outside the first core release.</p></article>
+          </div>
+        </section>
+
+        <section class="section-block" id="release">
+          <div class="section-heading">
+            <p class="eyebrow">03 · RELEASE BOUNDARY</p>
+            <h2>Useful before it is commercialized</h2>
+            <p>The first core release supports organization-admin and staff workflows. It does not imply customer self-registration, platform administration, or a live payment provider.</p>
+          </div>
+          <div class="boundary-grid">
+            <div class="boundary-card included"><h3><span>Included in core MVP</span></h3><ul>
+              <li>Organization setup and tenant isolation</li><li>Services, staff, customers, locations</li>
+              <li>Schedules, availability, and appointment lifecycle</li><li>Minimum trusted identity/tenant boundary before protected APIs</li>
+              <li>Audit trail capture for important actions</li><li>India-first service pricing in INR</li>
+              <li>Real API data in the final Angular application</li>
+            </ul></div>
+            <div class="boundary-card deferred"><h3><span>Deferred / explicitly limited</span></h3><ul>
+              <li>Customer login until core staff/org workflows pass</li><li>Super Admin and subscription billing</li>
+              <li>Payment processing and payment-status tracking</li><li>In-app, email, and SMS notifications for the first core release</li>
+              <li>Dashboard and operational reports until setup-to-booking/status works end to end</li>
+              <li>Searchable audit viewer UI (capture remains in core)</li><li>Detailed authentication experience until core workflows are clearer</li>
+              <li>Production deployment until security and release gates pass</li>
+              <li>Any data copied from EmployeeManagementDB</li>
+            </ul></div>
+          </div>
+        </section>
+
+        <section class="section-block" id="core-path">
+          <div class="section-heading">
+            <p class="eyebrow">CORE DELIVERY ORDER</p>
+            <h2>One usable path before extra modules</h2>
+            <p>This is the agreed first implementation path. Each slice must pass its own database/API, Angular/browser, and test checks before the next slice begins. The full authentication experience is deferred, but protected tenant APIs cannot ship without a trusted identity and server-side tenant boundary.</p>
+          </div>
+          <ol class="gate-list">
+            <li><span>01</span><div><strong>Organization setup</strong><p>Profile, default location, timezone, location hours; then add more locations.</p></div></li>
+            <li><span>02</span><div><strong>Services</strong><p>Catalog with shared duration and INR base price across the organization’s locations.</p></div></li>
+            <li><span>03</span><div><strong>Staff and assignments</strong><p>Staff profiles; many-to-many StaffServices relationship. Location assignment cardinality awaits research.</p></div></li>
+            <li><span>04</span><div><strong>Customers</strong><p>Organization-managed records; first/last name and at least one of email or phone.</p></div></li>
+            <li><span>05</span><div><strong>Schedules and availability</strong><p>Location hours intersect staff hours, minus breaks, leave, and existing bookings.</p></div></li>
+            <li><span>06</span><div><strong>Appointment booking</strong><p>Staff selects an existing customer or creates one inline; API rechecks a slot and snapshots quoted INR price.</p></div></li>
+            <li><span>07</span><div><strong>Day timeline and appointment lifecycle</strong><p>Chronological list, dedicated detail route, guarded transitions, reschedule history, and audit capture.</p></div></li>
+          </ol>
+          <div class="callout callout-info"><strong>After this workflow:</strong> add the operational dashboard and the staff-count, service-demand, and cancellation reports. Notifications, payment tracking, customer login, Super Admin, subscriptions, and the searchable audit viewer are deferred.</div>
+        </section>
+
+        <section class="section-block" id="roadmap">
+          <div class="section-heading">
+            <p class="eyebrow">04 · FEATURE MAP</p>
+            <h2>Designed in slices, delivered in slices</h2>
+            <p>All 17 feature-page product-screen previews have now been reviewed and accepted as the current design baseline. API contracts, schema details, role policies, and explicitly deferred decisions remain draft or open. Every implementation status is still <strong>Planned</strong>; these docs do not indicate working application behavior.</p>
+          </div>
+          <div class="roadmap-tools">
+            <label class="search-field">Find a feature <input id="feature-search" type="search" placeholder="Try “booking” or “staff”" autocomplete="off"></label>
+            <label class="filter-field">Show
+              <select id="phase-filter"><option value="all">All phases</option><option value="core">Core operations</option><option value="security">Identity & access</option><option value="insight">Insights & engagement</option><option value="later">Later SaaS / release</option></select>
+            </label>
+          </div>
+          <div class="roadmap-grid" id="feature-grid" aria-live="polite"></div>
+          <p class="muted small" id="feature-count"></p>
+        </section>
+
+        <section class="section-block" id="architecture">
+          <div class="section-heading">
+            <p class="eyebrow">05 · REQUEST FLOW</p>
+            <h2>Traditional Clean Architecture, feature-first delivery</h2>
+            <p>Features are delivered end-to-end, while responsibilities remain layered. Controllers handle HTTP concerns; Application services coordinate use cases; Infrastructure repositories own Dapper and stored-procedure access. The conventions below are the implementation source of truth for future slices.</p>
+          </div>
+          <figure class="diagram-card">
+            <img src="diagrams/request-flow.svg" alt="Angular calls an ASP.NET Core controller, which binds an Application request DTO. The Application validates and executes a use case through an Infrastructure repository, Dapper, and a SQL Server stored procedure.">
+            <figcaption>Agreed layer flow. Each feature spec identifies the work in each layer.</figcaption>
+          </figure>
+          <div class="principle-grid">
+            <article><span class="principle-number">A</span><div><h3>Domain</h3><p>Entities, value objects, rules, and domain exceptions. No ASP.NET, Dapper, SQL Server, or DTO dependencies.</p></div></article>
+            <article><span class="principle-number">B</span><div><h3>Application</h3><p>Use cases, request/response DTOs, validators, and interfaces. Depends on Domain, not Infrastructure.</p></div></article>
+            <article><span class="principle-number">C</span><div><h3>Infrastructure</h3><p>SQL Server connection factory and feature repositories using ADO.NET + Dapper stored procedures.</p></div></article>
+            <article><span class="principle-number">D</span><div><h3>API & Angular</h3><p>Controllers, HTTP behavior, middleware, and dependency-injection composition root on the API; routed, accessible UI states in Angular.</p></div></article>
+          </div>
+          <div class="data-rules">
+            <div><h3>Project dependency rules</h3><p>Domain has no project dependencies. Application references Domain only. Infrastructure references Application and Domain to implement their contracts. API references Application and references Infrastructure only in its composition root to wire implementations into dependency injection.</p></div>
+            <div><h3>Feature-first Application structure</h3><p>Keep code under its business feature, then group by responsibility. Do not create global folders that mix unrelated features.</p><pre class="code-sample"><code>Organizations/Registration/
+  DTOs/
+  Services/
+  Repositories/
+  Validators/
+  Exceptions/
+  Security/</code></pre></div>
+            <div><h3>Request DTO and service flow</h3><p>Following the provided Clean Architecture reference, the Application request DTO is bound by the API controller and passed directly to the Application service. Do not add a duplicate API request DTO or command for the same payload unless the HTTP contract genuinely needs a different shape. The controller handles HTTP only; the Application service validates and coordinates the use case.</p></div>
+            <div><h3>Persistence and security boundaries</h3><p>Repository interfaces and their input/output contracts live in Application; Dapper and stored-procedure implementations live in Infrastructure. Application defines abstractions such as password hashing; Infrastructure provides implementations. Plain passwords must never be passed to repositories or SQL—hash them in the use case and pass only the hash in persistence data.</p></div>
+            <div><h3>Adapt the reference, do not copy its topology</h3><p>Use the reference's layering, feature grouping, and separation of services, repositories, DTOs, and exceptions. AppointmentHub remains a modular monolith using SQL Server, Dapper, and stored procedures; do not introduce the reference project's microservices, API gateway, Consul, PostgreSQL, or EF Core stack.</p></div>
+          </div>
+          <div class="callout callout-warn"><strong>Dependency to resolve:</strong> the source brief lists authentication after appointment features, but tenant-owned APIs need authenticated identity and organization context. The recommended dependency order places owner authentication/authorization before protected CRUD. Confirm the ordering before coding.</div>
+        </section>
+
+        <section class="section-block" id="data">
+          <div class="section-heading">
+            <p class="eyebrow">06 · DOMAIN DATA</p>
+            <h2>Core concepts and relationship map</h2>
+            <p>These are conceptual entities, not a finalized schema. Tenant-owned rows carry organization context; no cascade deletion may erase booking or audit history.</p>
+          </div>
+          <figure class="diagram-card">
+            <img src="diagrams/domain-relationships.svg" alt="Conceptual relationship map linking organizations to users, locations, services, staff, customers, schedules, and appointments; appointments connect to status history, payments, and audit records.">
+            <figcaption>Conceptual only. Keys, cardinality, optionality, constraints, and deletion rules require schema review before migration.</figcaption>
+          </figure>
+          <div class="data-rules">
+            <div><h3>Tenant boundary</h3><p>Organization context comes from the authenticated server-side identity. Every tenant-scoped repository and stored procedure operation applies it; the client cannot choose another tenant by changing an ID.</p></div>
+            <div><h3>Time and money</h3><p>Each location has a timezone. Store recurring weekly hours as local wall-clock rules; persist appointment instants in UTC and display them in the appointment location's timezone. Bookable availability is the intersection of location opening hours and staff hours, minus breaks, leave, and existing bookings. Calculate duration and price on the server from the selected service.</p></div>
+            <div><h3>History and concurrency</h3><p>Appointment transitions create immutable history/audit records. Booking creation revalidates availability within a transaction and handles concurrent requests; a prior availability read alone is insufficient.</p></div>
+          </div>
+        </section>
+
+        <section class="section-block" id="verification">
+          <div class="section-heading">
+            <p class="eyebrow">07 · QUALITY GATES</p>
+            <h2>A slice is complete only when its whole path works</h2>
+            <p>Verification is feature-scoped. A failing gate blocks the next feature; the owner reviews the result and explicitly confirms continuation.</p>
+          </div>
+          <ol class="gate-list">
+            <li><span>01</span><div><strong>Visual & requirements</strong><p>Review the designed responsive product screen, rules, accessibility, and acceptance criteria.</p></div></li>
+            <li><span>02</span><div><strong>Database & API</strong><p>Review SQL changes/procedures, tenant filters, validation, errors, Swagger contract, and Postman positive/negative paths.</p></div></li>
+            <li><span>03</span><div><strong>Angular & browser</strong><p>Use the actual API; verify loading, empty, validation, success, and error states on desktop and mobile.</p></div></li>
+            <li><span>04</span><div><strong>Tests & learning</strong><p>Run targeted unit/integration tests; explain the implementation, debugging approach, common mistakes, and interview question.</p></div></li>
+            <li><span>05</span><div><strong>Commit & pause</strong><p>Commit the verified slice with the agreed Git workflow, update this spec, and wait for explicit confirmation.</p></div></li>
+          </ol>
+        </section>
+
+        <section class="section-block" id="decisions">
+          <div class="section-heading">
+            <p class="eyebrow">08 · REVIEW BEFORE IMPLEMENTATION</p>
+            <h2>Open decisions</h2>
+            <p>These points affect schema, security, API contracts, or booking behavior. The docs propose defaults for discussion; they are not silent requirements.</p>
+          </div>
+          <div class="decision-list">
+            <article><span>01</span><div><h3>Authentication dependency</h3><p>Agreed direction: clarify core workflows first and defer detailed login/token/role design. Before protected tenant CRUD, implement the minimum server-verified identity and tenant boundary; revisit the full authentication experience later.</p></div><b>Direction agreed</b></article>
+            <article><span>02</span><div><h3>Organization and location model</h3><p>Confirmed: multiple locations per organization; setup starts with one default; service duration/base price are shared; staff-to-service is many-to-many. Staff/service-to-location assignment cardinality remains deferred for research.</p></div><b>Partly confirmed</b></article>
+            <article><span>03</span><div><h3>Appointment status ownership</h3><p>Confirmed direction: staff-managed booking for existing customer records; customers do not sign in or self-book in this release. Proposed lifecycle is Pending → Confirmed → InProgress → Completed. Only Pending/Confirmed bookings may be cancelled/rescheduled before work starts. A Confirmed appointment becomes eligible for NoShow only after its scheduled end. Exact actor permissions remain open.</p></div><b>Partly confirmed</b></article>
+            <article><span>04</span><div><h3>Customer records</h3><p>Confirmed: records are managed by the organization; customer login is deferred. Require first/last name and at least one of email or phone. Duplicate matching and uniqueness policy remain open.</p></div><b>Partly confirmed</b></article>
+            <article><span>05</span><div><h3>Payments, notifications, and metrics</h3><p>Confirmed: no payment processing or payment-status tracking and no in-app/email/SMS notifications in the first core release; dashboard focuses on operational appointment/workload metrics, not revenue. Payment rules, delivery provider, consent, retention, and revenue definitions need later design.</p></div><b>Partly confirmed</b></article>
+            <article><span>06</span><div><h3>Timezone and booking policy</h3><p>Confirmed: each location has a timezone; recurring hours are local wall-clock times; appointment instants are stored in UTC and displayed in the location timezone. Minimum notice, booking horizon, cancellation window, DST, schedule interval complexity, and slot increment remain open.</p></div><b>Partly confirmed</b></article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p>AppointmentHub MVP blueprint · Review draft · All feature implementation statuses: Planned.</p>
+          <p>Product-screen previews use clearly labelled demonstration content. They are not API data or production behavior.</p>
+        </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

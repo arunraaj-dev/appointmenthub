@@ -1,0 +1,103 @@
+using AppointmentHub.API.Middleware;
+using AppointmentHub.Application.Authentication.Login.Repositories;
+using AppointmentHub.Application.Authentication.Login.Security;
+using AppointmentHub.Application.Authentication.Login.Services;
+using AppointmentHub.Application.Authentication.Login.Validators;
+using AppointmentHub.Application.Organizations.Registration.Repositories;
+using AppointmentHub.Application.Organizations.Current.Repositories;
+using AppointmentHub.Application.Organizations.Current.Services;
+using AppointmentHub.Application.Organizations.BusinessHours.Repositories;
+using AppointmentHub.Application.Organizations.BusinessHours.Services;
+using AppointmentHub.Application.Organizations.BusinessHours.Validators;
+using AppointmentHub.Application.Security;
+using AppointmentHub.Application.Organizations.Registration.Services;
+using AppointmentHub.Application.Organizations.Registration.Validators;
+using AppointmentHub.Infrastructure.Authentication;
+using AppointmentHub.Infrastructure.Organizations.Registration;
+using AppointmentHub.Infrastructure.Organizations.Current;
+using AppointmentHub.Infrastructure.Organizations.BusinessHours;
+using AppointmentHub.Infrastructure.Security;
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+
+var connectionString = builder.Configuration.GetConnectionString("AppointmentHub")
+    ?? throw new InvalidOperationException(
+        "Connection string 'AppointmentHub' is not configured.");
+
+var jwtOptionsSection = builder.Configuration.GetSection(JwtOptions.SectionName);
+var jwtOptions = jwtOptionsSection.Get<JwtOptions>()
+    ?? throw new InvalidOperationException("JWT settings are not configured.");
+var jwtSigningKey = jwtOptions.CreateSigningKey();
+
+builder.Services.Configure<JwtOptions>(jwtOptionsSection);
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = jwtSigningKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "email",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IAuthenticationRepository>(
+    _ => new AuthenticationRepository(connectionString));
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+builder.Services.AddScoped<ICurrentOrganizationRepository>(
+    _ => new CurrentOrganizationRepository(connectionString));
+builder.Services.AddScoped<ICurrentOrganizationService, CurrentOrganizationService>();
+builder.Services.AddScoped<ILocationBusinessHoursRepository>(
+    _ => new LocationBusinessHoursRepository(connectionString));
+builder.Services.AddScoped<IGetLocationBusinessHoursService, GetLocationBusinessHoursService>();
+builder.Services.AddScoped<IUpdateLocationBusinessHoursService, UpdateLocationBusinessHoursService>();
+builder.Services.AddScoped<IOrganizationRegistrationRepository>(
+    _ => new OrganizationRegistrationRepository(connectionString));
+builder.Services.AddScoped<IOrganizationRegistrationService, OrganizationRegistrationService>();
+builder.Services.AddScoped<IPasswordHashingService, AspNetPasswordHashingService>();
+builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<UpdateLocationBusinessHoursRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterOrganizationRequestValidator>();
+
+builder.Services.AddControllers();
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

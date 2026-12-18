@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 360" role="img" aria-labelledby="title desc">
+  <title id="title">Appointment booking safeguards</title>
+  <desc id="desc">The client requests availability, then submits a selected slot. The server revalidates tenant, service, staff assignment, location, schedule, leave, and overlap in a transaction before inserting appointment, status history, and audit together.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#6973d8"/></marker></defs>
+  <g font-family="Segoe UI">
+    <rect x="30" y="42" width="205" height="66" rx="12" fill="#eef0ff" stroke="#cdd1fb"/><text x="132" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#343a91">Angular booking flow</text><text x="132" y="91" text-anchor="middle" font-size="11" fill="#59627c">requests available slots</text>
+    <rect x="285" y="42" width="205" height="66" rx="12" fill="#e9f8f7" stroke="#bce9e5"/><text x="387" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#087b7c">Availability API</text><text x="387" y="91" text-anchor="middle" font-size="11" fill="#59627c">returns advisory slots</text>
+    <rect x="540" y="42" width="205" height="66" rx="12" fill="#f3efff" stroke="#ddd3fb"/><text x="642" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#6346a5">Booking use case</text><text x="642" y="91" text-anchor="middle" font-size="11" fill="#59627c">revalidates selected slot</text>
+    <rect x="795" y="42" width="205" height="66" rx="12" fill="#edf7f0" stroke="#cce9d5"/><text x="897" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#34744b">SQL transaction</text><text x="897" y="91" text-anchor="middle" font-size="11" fill="#59627c">commit or conflict</text>
+  </g>
+  <g fill="none" stroke="#6973d8" stroke-width="2.5" marker-end="url(#arrow)"><path d="M236 75 H277"/><path d="M491 75 H532"/><path d="M746 75 H787"/></g>
+  <g font-family="Segoe UI" font-size="12" fill="#4a5573">
+    <rect x="80" y="160" width="880" height="62" rx="12" fill="#fff" stroke="#e0e5ef"/>
+    <text x="520" y="185" text-anchor="middle" font-weight="700">Validate trusted context and booking rules</text>
+    <text x="520" y="205" text-anchor="middle">tenant · location · active service/staff · staff-service link · working hours · leave · overlap · slot freshness</text>
+    <rect x="80" y="255" width="260" height="62" rx="12" fill="#fff5ec" stroke="#f0d7c6"/><text x="210" y="281" text-anchor="middle" font-weight="700">Appointments</text><text x="210" y="301" text-anchor="middle">derive end time and price server-side</text>
+    <rect x="390" y="255" width="260" height="62" rx="12" fill="#f5f2ff" stroke="#ddd3fb"/><text x="520" y="281" text-anchor="middle" font-weight="700">Status history</text><text x="520" y="301" text-anchor="middle">insert initial Pending event</text>
+    <rect x="700" y="255" width="260" height="62" rx="12" fill="#edf7f0" stroke="#cce9d5"/><text x="830" y="281" text-anchor="middle" font-weight="700">Audit log</text><text x="830" y="301" text-anchor="middle">record actor and tenant context</text>
+  </g>
+  <path d="M897 109 V139 H520 V153" fill="none" stroke="#6973d8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="520" y="344" text-anchor="middle" font-family="Segoe UI" font-size="11" fill="#7b8498">All inserts commit together; conflict rolls back and returns a safe refresh/retry response</text>
+</svg>
