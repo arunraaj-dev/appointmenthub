@@ -59,7 +59,7 @@ public sealed class ApiExceptionHandler(
         else if (exception is ValidationException validationException)
         {
             logger.LogInformation(
-                "Organization registration validation failed at {Path}.",
+                "Request validation failed at {Path}.",
                 httpContext.Request.Path);
 
             var errors = validationException.Errors

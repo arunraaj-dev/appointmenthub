@@ -37,6 +37,26 @@ Content-Type: application/json
 GET {{baseUrl}}/api/organizations/me
 Authorization: Bearer {{accessToken}}
 
+### Create an additional location (Owner or Admin)
+POST {{baseUrl}}/api/organizations/me/locations
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "locationName": "Indiranagar Branch",
+  "addressLine1": "42 Example Road",
+  "addressLine2": null,
+  "city": "Bengaluru",
+  "region": "Karnataka",
+  "postalCode": "560038",
+  "countryCode": "IN",
+  "timeZoneId": "Asia/Kolkata"
+}
+
+### Get a location (replace 3 with the ID returned by create)
+GET {{baseUrl}}/api/organizations/me/locations/3
+Authorization: Bearer {{accessToken}}
+
 ### Get a location's weekly business-hours schedule
 GET {{baseUrl}}/api/organizations/me/locations/2/business-hours
 Authorization: Bearer {{accessToken}}

@@ -3,6 +3,8 @@ using AppointmentHub.Application.Organizations.Current.DTOs;
 using AppointmentHub.Application.Organizations.Current.Services;
 using AppointmentHub.Application.Organizations.BusinessHours.DTOs;
 using AppointmentHub.Application.Organizations.BusinessHours.Services;
+using AppointmentHub.Application.Organizations.Locations.DTOs;
+using AppointmentHub.Application.Organizations.Locations.Services;
 using AppointmentHub.Application.Organizations.Registration.DTOs;
 using AppointmentHub.Application.Organizations.Registration.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -18,17 +20,20 @@ public sealed class OrganizationsController : ControllerBase
     private readonly ICurrentOrganizationService _currentOrganizationService;
     private readonly IUpdateLocationBusinessHoursService _businessHoursService;
     private readonly IGetLocationBusinessHoursService _getBusinessHoursService;
+    private readonly ILocationManagementService _locationManagementService;
 
     public OrganizationsController(
         IOrganizationRegistrationService registrationService,
         ICurrentOrganizationService currentOrganizationService,
         IUpdateLocationBusinessHoursService businessHoursService,
-        IGetLocationBusinessHoursService getBusinessHoursService)
+        IGetLocationBusinessHoursService getBusinessHoursService,
+        ILocationManagementService locationManagementService)
     {
         _registrationService = registrationService;
         _currentOrganizationService = currentOrganizationService;
         _businessHoursService = businessHoursService;
         _getBusinessHoursService = getBusinessHoursService;
+        _locationManagementService = locationManagementService;
     }
 
     /// <summary>Gets the authenticated user's active organization and locations.</summary>
@@ -51,6 +56,64 @@ public sealed class OrganizationsController : ControllerBase
             cancellationToken);
 
         return organization is null ? NotFound() : Ok(organization);
+    }
+
+    /// <summary>Gets an active location in the authenticated organization.</summary>
+    [HttpGet("me/locations/{locationId:long}")]
+    [Authorize]
+    [ProducesResponseType(typeof(LocationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LocationResponse>> GetLocation(
+        long locationId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetOrganizationContext(out var userId, out var organizationId))
+        {
+            return Unauthorized();
+        }
+
+        if (locationId <= 0)
+        {
+            return BadRequest();
+        }
+
+        var location = await _locationManagementService.GetAsync(
+            userId,
+            organizationId,
+            locationId,
+            cancellationToken);
+
+        return location is null ? NotFound() : Ok(location);
+    }
+
+    /// <summary>Creates an additional location in the authenticated organization.</summary>
+    [HttpPost("me/locations")]
+    [Authorize(Roles = "Owner,Admin")]
+    [ProducesResponseType(typeof(LocationResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LocationResponse>> CreateLocation(
+        [FromBody] CreateLocationRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetOrganizationContext(out var userId, out var organizationId))
+        {
+            return Unauthorized();
+        }
+
+        var location = await _locationManagementService.CreateAsync(
+            userId,
+            organizationId,
+            request,
+            cancellationToken);
+
+        return location is null
+            ? NotFound()
+            : CreatedAtAction(nameof(GetLocation), new { locationId = location.LocationId }, location);
     }
 
     /// <summary>Gets all seven weekdays of an accessible location's business-hours schedule.</summary>
