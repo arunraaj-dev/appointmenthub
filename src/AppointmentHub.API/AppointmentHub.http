@@ -97,6 +97,44 @@ Content-Type: application/json
   ]
 }
 
+### Record full-day staff vacation at an assigned location
+POST {{baseUrl}}/api/staff/123/locations/2/time-off
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "startDate": "2026-12-24",
+  "endDate": "2026-12-26",
+  "reasonCode": "Vacation",
+  "note": "Holiday leave"
+}
+
+### Record partial-day staff time off (times are local to the location)
+POST {{baseUrl}}/api/staff/123/locations/2/time-off
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "startDate": "2026-12-28",
+  "endDate": "2026-12-28",
+  "startTime": "13:00:00",
+  "endTime": "15:00:00",
+  "reasonCode": "Personal",
+  "note": "Appointment"
+}
+
+### List active time-off entries overlapping an inclusive local-date range
+GET {{baseUrl}}/api/staff/123/locations/2/time-off?fromDate=2026-12-01&toDate=2026-12-31
+Authorization: Bearer {{accessToken}}
+
+### Get one time-off entry
+GET {{baseUrl}}/api/staff/123/locations/2/time-off/1
+Authorization: Bearer {{accessToken}}
+
+### Cancel a time-off entry
+DELETE {{baseUrl}}/api/staff/123/locations/2/time-off/1
+Authorization: Bearer {{accessToken}}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}
