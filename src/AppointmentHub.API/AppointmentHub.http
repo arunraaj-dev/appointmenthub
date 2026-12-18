@@ -57,6 +57,51 @@ Content-Type: application/json
 GET {{baseUrl}}/api/organizations/me/locations/3
 Authorization: Bearer {{accessToken}}
 
+### Create a service in the organization catalog
+POST {{baseUrl}}/api/organizations/me/services
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Haircut",
+  "description": "Wash, cut, and style"
+}
+
+### Set this service's duration and price at a location
+# Replace IDs with the service ID from create and an existing location ID.
+PUT {{baseUrl}}/api/organizations/me/services/1/locations/2
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "durationMinutes": 45,
+  "price": 800.00,
+  "isActive": true
+}
+
+### List services, including their location-specific offers
+GET {{baseUrl}}/api/organizations/me/services
+Authorization: Bearer {{accessToken}}
+
+### Update service details or reactivate a service
+PUT {{baseUrl}}/api/organizations/me/services/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Haircut",
+  "description": "Wash, cut, and style",
+  "isActive": true
+}
+
+### Deactivate an offer at one location (soft delete)
+DELETE {{baseUrl}}/api/organizations/me/services/1/locations/2
+Authorization: Bearer {{accessToken}}
+
+### Deactivate a service across the organization (soft delete)
+DELETE {{baseUrl}}/api/organizations/me/services/1
+Authorization: Bearer {{accessToken}}
+
 ### Get a location's weekly business-hours schedule
 GET {{baseUrl}}/api/organizations/me/locations/2/business-hours
 Authorization: Bearer {{accessToken}}

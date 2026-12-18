@@ -12,6 +12,9 @@ using AppointmentHub.Application.Organizations.BusinessHours.Validators;
 using AppointmentHub.Application.Organizations.Locations.Repositories;
 using AppointmentHub.Application.Organizations.Locations.Services;
 using AppointmentHub.Application.Organizations.Locations.Validators;
+using AppointmentHub.Application.Organizations.Services.Repositories;
+using AppointmentHub.Application.Organizations.Services.Services;
+using AppointmentHub.Application.Organizations.Services.Validators;
 using AppointmentHub.Application.Security;
 using AppointmentHub.Application.Organizations.Registration.Services;
 using AppointmentHub.Application.Organizations.Registration.Validators;
@@ -20,6 +23,7 @@ using AppointmentHub.Infrastructure.Organizations.Registration;
 using AppointmentHub.Infrastructure.Organizations.Current;
 using AppointmentHub.Infrastructure.Organizations.BusinessHours;
 using AppointmentHub.Infrastructure.Organizations.Locations;
+using AppointmentHub.Infrastructure.Organizations.Services;
 using AppointmentHub.Infrastructure.Security;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -75,6 +79,9 @@ builder.Services.AddScoped<IUpdateLocationBusinessHoursService, UpdateLocationBu
 builder.Services.AddScoped<ILocationRepository>(
     _ => new LocationRepository(connectionString));
 builder.Services.AddScoped<ILocationManagementService, LocationManagementService>();
+builder.Services.AddScoped<IServiceManagementRepository>(
+    _ => new ServiceManagementRepository(connectionString));
+builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
 builder.Services.AddScoped<IOrganizationRegistrationRepository>(
     _ => new OrganizationRegistrationRepository(connectionString));
 builder.Services.AddScoped<IOrganizationRegistrationService, OrganizationRegistrationService>();
@@ -83,6 +90,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<UpdateLocationBusinessHoursRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterOrganizationRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateLocationRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateServiceRequestValidator>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
