@@ -37,6 +37,45 @@ Content-Type: application/json
 GET {{baseUrl}}/api/organizations/me
 Authorization: Bearer {{accessToken}}
 
+### Invite an Owner/Admin or Staff member
+POST {{baseUrl}}/api/staff/invites
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "displayName": "Test Stylist",
+  "email": "new-staff@example.invalid",
+  "roleCode": "Staff",
+  "locationIds": [2]
+}
+
+### Accept an invitation (no login token required)
+# Copy the token from the development email log; this response creates or activates the staff account.
+POST {{baseUrl}}/api/staff/accept
+Content-Type: application/json
+
+{
+  "token": "paste-64-character-hex-token",
+  "password": "StaffPassword-2026!"
+}
+
+### List staff and active location assignments
+GET {{baseUrl}}/api/staff
+Authorization: Bearer {{accessToken}}
+
+### Replace staff location assignments
+PUT {{baseUrl}}/api/staff/123/locations
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "locationIds": [2, 10002]
+}
+
+### Deactivate a staff organization membership
+DELETE {{baseUrl}}/api/staff/123
+Authorization: Bearer {{accessToken}}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}
