@@ -25,6 +25,8 @@ using AppointmentHub.Application.Organizations.Staff.Schedules.Validators;
 using AppointmentHub.Application.Organizations.Staff.TimeOff.Repositories;
 using AppointmentHub.Application.Organizations.Staff.TimeOff.Services;
 using AppointmentHub.Application.Organizations.Staff.TimeOff.Validators;
+using AppointmentHub.Application.Organizations.Staff.Availability.Repositories;
+using AppointmentHub.Application.Organizations.Staff.Availability.Services;
 using AppointmentHub.Application.Security;
 using AppointmentHub.Application.Organizations.Registration.Services;
 using AppointmentHub.Application.Organizations.Registration.Validators;
@@ -103,6 +105,9 @@ builder.Services.AddScoped<IStaffWorkScheduleService, StaffWorkScheduleService>(
 builder.Services.AddScoped<IStaffTimeOffRepository>(
     _ => new StaffTimeOffRepository(connectionString));
 builder.Services.AddScoped<IStaffTimeOffService, StaffTimeOffService>();
+builder.Services.AddScoped<IStaffAvailabilityRepository>(
+    _ => new StaffAvailabilityRepository(connectionString));
+builder.Services.AddScoped<IStaffAvailabilityService, StaffAvailabilityService>();
 builder.Services.AddScoped<IOrganizationRegistrationRepository>(
     _ => new OrganizationRegistrationRepository(connectionString));
 builder.Services.AddScoped<IOrganizationRegistrationService, OrganizationRegistrationService>();
