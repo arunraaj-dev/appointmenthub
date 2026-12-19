@@ -118,6 +118,7 @@ public sealed class AppointmentsController(IAppointmentService appointmentServic
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancel(
         long appointmentId,
         CancellationToken cancellationToken)
@@ -139,6 +140,68 @@ public sealed class AppointmentsController(IAppointmentService appointmentServic
             cancellationToken);
 
         return cancelled ? NoContent() : NotFound();
+    }
+
+    /// <summary>Marks a scheduled appointment as completed.</summary>
+    [HttpPatch("{appointmentId:long}/complete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Complete(
+        long appointmentId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetOrganizationContext(out var userId, out var organizationId))
+        {
+            return Unauthorized();
+        }
+
+        if (appointmentId <= 0)
+        {
+            return BadRequest();
+        }
+
+        var completed = await appointmentService.CompleteAsync(
+            userId,
+            organizationId,
+            appointmentId,
+            cancellationToken);
+
+        return completed ? NoContent() : NotFound();
+    }
+
+    /// <summary>Marks a scheduled appointment as a no-show.</summary>
+    [HttpPatch("{appointmentId:long}/no-show")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> MarkNoShow(
+        long appointmentId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetOrganizationContext(out var userId, out var organizationId))
+        {
+            return Unauthorized();
+        }
+
+        if (appointmentId <= 0)
+        {
+            return BadRequest();
+        }
+
+        var markedNoShow = await appointmentService.MarkNoShowAsync(
+            userId,
+            organizationId,
+            appointmentId,
+            cancellationToken);
+
+        return markedNoShow ? NoContent() : NotFound();
     }
 
     private bool TryGetOrganizationContext(out long userId, out long organizationId)

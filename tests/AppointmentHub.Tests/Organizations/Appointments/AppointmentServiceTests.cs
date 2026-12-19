@@ -110,6 +110,32 @@ public sealed class AppointmentServiceTests
         Assert.Equal(new TimeOnly(9, 45), response[0].EndsAt);
     }
 
+    [Fact]
+    public async Task CompleteAsync_ForwardsScopeAndAppointmentId()
+    {
+        var repository = new FakeAppointmentRepository { TransitionResult = true };
+        var service = CreateService(repository);
+
+        var completed = await service.CompleteAsync(5, 12, 91, CancellationToken.None);
+
+        Assert.True(completed);
+        Assert.Equal((5L, 12L, 91L), repository.RequestedTransition);
+        Assert.Equal("Completed", repository.RequestedTargetStatus);
+    }
+
+    [Fact]
+    public async Task MarkNoShowAsync_ForwardsScopeAndAppointmentId()
+    {
+        var repository = new FakeAppointmentRepository { TransitionResult = true };
+        var service = CreateService(repository);
+
+        var markedNoShow = await service.MarkNoShowAsync(5, 12, 91, CancellationToken.None);
+
+        Assert.True(markedNoShow);
+        Assert.Equal((5L, 12L, 91L), repository.RequestedTransition);
+        Assert.Equal("NoShow", repository.RequestedTargetStatus);
+    }
+
     private static AppointmentService CreateService(FakeAppointmentRepository repository) =>
         new(repository, new CreateAppointmentRequestValidator());
 
@@ -170,6 +196,12 @@ public sealed class AppointmentServiceTests
 
         public DateTime RequestedEndsAtUtc { get; private set; }
 
+        public bool TransitionResult { get; init; }
+
+        public (long UserId, long OrganizationId, long AppointmentId) RequestedTransition { get; private set; }
+
+        public string? RequestedTargetStatus { get; private set; }
+
         public Task<AppointmentBookingContext?> GetBookingContextAsync(
             long userId,
             long organizationId,
@@ -221,6 +253,31 @@ public sealed class AppointmentServiceTests
             long organizationId,
             long appointmentId,
             CancellationToken cancellationToken) =>
-            Task.FromResult(false);
+            TransitionAsync(userId, organizationId, appointmentId, "Cancelled");
+
+        public Task<bool> CompleteAsync(
+            long userId,
+            long organizationId,
+            long appointmentId,
+            CancellationToken cancellationToken) =>
+            TransitionAsync(userId, organizationId, appointmentId, "Completed");
+
+        public Task<bool> MarkNoShowAsync(
+            long userId,
+            long organizationId,
+            long appointmentId,
+            CancellationToken cancellationToken) =>
+            TransitionAsync(userId, organizationId, appointmentId, "NoShow");
+
+        private Task<bool> TransitionAsync(
+            long userId,
+            long organizationId,
+            long appointmentId,
+            string targetStatus)
+        {
+            RequestedTransition = (userId, organizationId, appointmentId);
+            RequestedTargetStatus = targetStatus;
+            return Task.FromResult(TransitionResult);
+        }
     }
 }

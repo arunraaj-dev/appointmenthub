@@ -86,6 +86,20 @@ public sealed class ApiExceptionHandler(
                 Instance = httpContext.Request.Path
             };
         }
+        else if (exception is AppointmentStatusConflictException)
+        {
+            logger.LogInformation(
+                "Appointment status transition conflict at {Path}.",
+                httpContext.Request.Path);
+
+            problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Conflict",
+                Detail = "Only scheduled appointments can change status.",
+                Instance = httpContext.Request.Path
+            };
+        }
         else if (exception is ValidationException validationException)
         {
             logger.LogInformation(
