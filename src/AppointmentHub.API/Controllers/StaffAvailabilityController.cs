@@ -36,6 +36,7 @@ public sealed class StaffAvailabilityController(
             locationId <= 0 ||
             serviceId <= 0 ||
             date == default ||
+            date == DateOnly.MaxValue ||
             slotIntervalMinutes is < 5 or > 60)
         {
             return BadRequest();

@@ -1,5 +1,6 @@
 using AppointmentHub.Application.Organizations.Staff.Availability.DTOs;
 using AppointmentHub.Application.Organizations.Staff.Availability.Repositories;
+using AppointmentHub.Application.Organizations.Appointments.Services;
 
 namespace AppointmentHub.Application.Organizations.Staff.Availability.Services;
 
@@ -20,6 +21,7 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
             locationId <= 0 ||
             serviceId <= 0 ||
             date == default ||
+            date == DateOnly.MaxValue ||
             slotIntervalMinutes is < 5 or > 60)
         {
             return null;
@@ -70,9 +72,10 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
                     (opensAt, closesAt)
                 };
 
-                foreach (var timeOff in data.TimeOff)
+                foreach (var unavailableInterval in data.UnavailableIntervals)
                 {
-                    if (timeOff.StartTime is null || timeOff.EndTime is null)
+                    if (unavailableInterval.StartTime is null ||
+                        unavailableInterval.EndTime is null)
                     {
                         windows.Clear();
                         break;
@@ -82,21 +85,21 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
 
                     foreach (var window in windows)
                     {
-                        if (timeOff.EndTime.Value <= window.OpensAt ||
-                            timeOff.StartTime.Value >= window.ClosesAt)
+                        if (unavailableInterval.EndTime.Value <= window.OpensAt ||
+                            unavailableInterval.StartTime.Value >= window.ClosesAt)
                         {
                             remaining.Add(window);
                             continue;
                         }
 
-                        if (timeOff.StartTime.Value > window.OpensAt)
+                        if (unavailableInterval.StartTime.Value > window.OpensAt)
                         {
-                            remaining.Add((window.OpensAt, timeOff.StartTime.Value));
+                            remaining.Add((window.OpensAt, unavailableInterval.StartTime.Value));
                         }
 
-                        if (timeOff.EndTime.Value < window.ClosesAt)
+                        if (unavailableInterval.EndTime.Value < window.ClosesAt)
                         {
-                            remaining.Add((timeOff.EndTime.Value, window.ClosesAt));
+                            remaining.Add((unavailableInterval.EndTime.Value, window.ClosesAt));
                         }
                     }
 
@@ -108,6 +111,7 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
             }
         }
 
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(data.LocationTimeZoneId);
         var slots = availableWindows
             .SelectMany(window => CreateSlots(
                 window.OpensAt,
@@ -115,6 +119,20 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
                 data.DurationMinutes,
                 slotIntervalMinutes))
             .Distinct()
+            .Where(slot =>
+                AppointmentTimeConverter.TryConvertToUtc(
+                    date,
+                    slot.StartsAt,
+                    timeZone,
+                    out var startsAtUtc) &&
+                AppointmentTimeConverter.TryConvertToUtc(
+                    date,
+                    slot.EndsAt,
+                    timeZone,
+                    out var endsAtUtc) &&
+                data.BookedAppointments.All(appointment =>
+                    appointment.StartsAtUtc >= endsAtUtc ||
+                    appointment.EndsAtUtc <= startsAtUtc))
             .OrderBy(slot => slot.StartsAt)
             .ToArray();
 
