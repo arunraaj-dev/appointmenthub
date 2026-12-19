@@ -135,6 +135,10 @@ Authorization: Bearer {{accessToken}}
 DELETE {{baseUrl}}/api/staff/123/locations/2/time-off/1
 Authorization: Bearer {{accessToken}}
 
+### Get available slots for a staff member, location, and service
+GET {{baseUrl}}/api/staff/123/locations/2/services/1/availability?date=2026-12-28&slotIntervalMinutes=15
+Authorization: Bearer {{accessToken}}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}
