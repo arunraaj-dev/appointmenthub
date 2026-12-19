@@ -9,13 +9,18 @@ public sealed record StaffAvailabilityData(
     int DurationMinutes,
     IReadOnlyList<AvailabilityIntervalData> LocationHours,
     IReadOnlyList<AvailabilityIntervalData> StaffSchedule,
-    IReadOnlyList<StaffTimeOffIntervalData> TimeOff);
+    IReadOnlyList<UnavailableIntervalData> UnavailableIntervals,
+    IReadOnlyList<BookedAppointmentData> BookedAppointments);
 
 public sealed record AvailabilityIntervalData(
     byte DayOfWeek,
     TimeOnly OpensAt,
     TimeOnly ClosesAt);
 
-public sealed record StaffTimeOffIntervalData(
+public sealed record UnavailableIntervalData(
     TimeOnly? StartTime,
     TimeOnly? EndTime);
+
+public sealed record BookedAppointmentData(
+    DateTime StartsAtUtc,
+    DateTime EndsAtUtc);

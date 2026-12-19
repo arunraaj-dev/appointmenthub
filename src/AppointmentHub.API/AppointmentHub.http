@@ -139,6 +139,35 @@ Authorization: Bearer {{accessToken}}
 GET {{baseUrl}}/api/staff/123/locations/2/services/1/availability?date=2026-12-28&slotIntervalMinutes=15
 Authorization: Bearer {{accessToken}}
 
+### Create a staff appointment (duration and price are read from the location's service offer)
+POST {{baseUrl}}/api/appointments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "staffUserId": 123,
+  "locationId": 2,
+  "serviceId": 1,
+  "date": "2026-12-28",
+  "startsAt": "09:00:00",
+  "customerName": "Example Customer",
+  "customerPhone": "+919000000000",
+  "customerEmail": "customer@example.invalid",
+  "note": "Manager-created booking"
+}
+
+### List appointments within a local date range
+GET {{baseUrl}}/api/appointments?fromDate=2026-12-01&toDate=2026-12-31
+Authorization: Bearer {{accessToken}}
+
+### Get one appointment
+GET {{baseUrl}}/api/appointments/1
+Authorization: Bearer {{accessToken}}
+
+### Cancel a scheduled appointment
+DELETE {{baseUrl}}/api/appointments/1
+Authorization: Bearer {{accessToken}}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}

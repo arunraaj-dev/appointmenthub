@@ -27,6 +27,9 @@ using AppointmentHub.Application.Organizations.Staff.TimeOff.Services;
 using AppointmentHub.Application.Organizations.Staff.TimeOff.Validators;
 using AppointmentHub.Application.Organizations.Staff.Availability.Repositories;
 using AppointmentHub.Application.Organizations.Staff.Availability.Services;
+using AppointmentHub.Application.Organizations.Appointments.Repositories;
+using AppointmentHub.Application.Organizations.Appointments.Services;
+using AppointmentHub.Application.Organizations.Appointments.Validators;
 using AppointmentHub.Application.Security;
 using AppointmentHub.Application.Organizations.Registration.Services;
 using AppointmentHub.Application.Organizations.Registration.Validators;
@@ -36,6 +39,7 @@ using AppointmentHub.Infrastructure.Organizations.Current;
 using AppointmentHub.Infrastructure.Organizations.BusinessHours;
 using AppointmentHub.Infrastructure.Organizations.Locations;
 using AppointmentHub.Infrastructure.Organizations.Services;
+using AppointmentHub.Infrastructure.Organizations.Appointments;
 using AppointmentHub.Infrastructure.Organizations.Staff;
 using AppointmentHub.Infrastructure.Security;
 using FluentValidation;
@@ -108,6 +112,9 @@ builder.Services.AddScoped<IStaffTimeOffService, StaffTimeOffService>();
 builder.Services.AddScoped<IStaffAvailabilityRepository>(
     _ => new StaffAvailabilityRepository(connectionString));
 builder.Services.AddScoped<IStaffAvailabilityService, StaffAvailabilityService>();
+builder.Services.AddScoped<IAppointmentRepository>(
+    _ => new AppointmentRepository(connectionString));
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IOrganizationRegistrationRepository>(
     _ => new OrganizationRegistrationRepository(connectionString));
 builder.Services.AddScoped<IOrganizationRegistrationService, OrganizationRegistrationService>();
@@ -120,6 +127,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateServiceRequestValidat
 builder.Services.AddValidatorsFromAssemblyContaining<InviteStaffRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<ReplaceStaffWeeklyScheduleRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateStaffTimeOffRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateAppointmentRequestValidator>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

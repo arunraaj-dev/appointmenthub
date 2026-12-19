@@ -23,6 +23,7 @@ public sealed class StaffAvailabilityServiceTests
                 [
                     new AvailabilityIntervalData(1, new TimeOnly(10, 0), new TimeOnly(17, 0))
                 ],
+                [],
                 [])
         };
         var service = new StaffAvailabilityService(repository);
@@ -67,7 +68,7 @@ public sealed class StaffAvailabilityServiceTests
         var repository = new FakeStaffAvailabilityRepository
         {
             Data = CreateData([
-                new StaffTimeOffIntervalData(null, null)
+                new UnavailableIntervalData(null, null)
             ])
         };
         var service = new StaffAvailabilityService(repository);
@@ -88,7 +89,7 @@ public sealed class StaffAvailabilityServiceTests
         var repository = new FakeStaffAvailabilityRepository
         {
             Data = CreateData([
-                new StaffTimeOffIntervalData(new TimeOnly(12, 0), new TimeOnly(13, 0))
+                new UnavailableIntervalData(new TimeOnly(12, 0), new TimeOnly(13, 0))
             ])
         };
         var service = new StaffAvailabilityService(repository);
@@ -103,6 +104,37 @@ public sealed class StaffAvailabilityServiceTests
         Assert.DoesNotContain(response.Slots, slot =>
             slot.StartsAt < new TimeOnly(13, 0) &&
             slot.EndsAt > new TimeOnly(12, 0));
+    }
+
+    [Fact]
+    public async Task GetAsync_RemovesSlotsOverlappingABookedAppointmentAtAnotherLocation()
+    {
+        var repository = new FakeStaffAvailabilityRepository
+        {
+            Data = CreateData([]) with
+            {
+                BookedAppointments =
+                [
+                    new BookedAppointmentData(
+                        new DateTime(2026, 12, 28, 3, 30, 0, DateTimeKind.Utc),
+                        new DateTime(2026, 12, 28, 4, 30, 0, DateTimeKind.Utc))
+                ]
+            }
+        };
+        var service = new StaffAvailabilityService(repository);
+
+        var response = await service.GetAsync(
+            5, 12, 44, 34, 12,
+            new DateOnly(2026, 12, 28),
+            15,
+            CancellationToken.None);
+
+        Assert.NotNull(response);
+        Assert.DoesNotContain(response.Slots, slot =>
+            slot.StartsAt < new TimeOnly(10, 0) &&
+            slot.EndsAt > new TimeOnly(9, 0));
+        Assert.Contains(response.Slots, slot =>
+            slot.StartsAt == new TimeOnly(10, 0));
     }
 
     [Fact]
@@ -134,6 +166,7 @@ public sealed class StaffAvailabilityServiceTests
                 90,
                 [new AvailabilityIntervalData(1, new TimeOnly(9, 0), new TimeOnly(10, 0))],
                 [new AvailabilityIntervalData(1, new TimeOnly(9, 0), new TimeOnly(10, 0))],
+                [],
                 [])
         };
         var service = new StaffAvailabilityService(repository);
@@ -149,7 +182,7 @@ public sealed class StaffAvailabilityServiceTests
     }
 
     private static StaffAvailabilityData CreateData(
-        IReadOnlyList<StaffTimeOffIntervalData> timeOff) =>
+        IReadOnlyList<UnavailableIntervalData> timeOff) =>
         new(
             44,
             34,
@@ -159,7 +192,8 @@ public sealed class StaffAvailabilityServiceTests
             45,
             [new AvailabilityIntervalData(1, new TimeOnly(9, 0), new TimeOnly(17, 0))],
             [new AvailabilityIntervalData(1, new TimeOnly(9, 0), new TimeOnly(17, 0))],
-            timeOff);
+            timeOff,
+            []);
 
     private sealed class FakeStaffAvailabilityRepository : IStaffAvailabilityRepository
     {
