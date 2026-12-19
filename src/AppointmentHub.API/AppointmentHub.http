@@ -168,6 +168,14 @@ Authorization: Bearer {{accessToken}}
 DELETE {{baseUrl}}/api/appointments/1
 Authorization: Bearer {{accessToken}}
 
+### Mark a scheduled appointment as completed
+PATCH {{baseUrl}}/api/appointments/1/complete
+Authorization: Bearer {{accessToken}}
+
+### Mark a scheduled appointment as a no-show
+PATCH {{baseUrl}}/api/appointments/1/no-show
+Authorization: Bearer {{accessToken}}
+
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
 Authorization: Bearer {{accessToken}}

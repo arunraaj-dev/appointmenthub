@@ -155,27 +155,73 @@ public sealed class AppointmentRepository(string connectionString)
         }
     }
 
-    public async Task<bool> CancelAsync(
+    public Task<bool> CancelAsync(
         long userId,
         long organizationId,
         long appointmentId,
+        CancellationToken cancellationToken) =>
+        TransitionStatusAsync(
+            userId,
+            organizationId,
+            appointmentId,
+            "Cancelled",
+            cancellationToken);
+
+    public Task<bool> CompleteAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken) =>
+        TransitionStatusAsync(
+            userId,
+            organizationId,
+            appointmentId,
+            "Completed",
+            cancellationToken);
+
+    public Task<bool> MarkNoShowAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken) =>
+        TransitionStatusAsync(
+            userId,
+            organizationId,
+            appointmentId,
+            "NoShow",
+            cancellationToken);
+
+    private async Task<bool> TransitionStatusAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        string targetStatusCode,
         CancellationToken cancellationToken)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
 
         var command = new CommandDefinition(
-            "dbo.usp_Appointment_Cancel",
+            "dbo.usp_Appointment_TransitionStatus",
             new
             {
                 UserId = userId,
                 OrganizationId = organizationId,
-                AppointmentId = appointmentId
+                AppointmentId = appointmentId,
+                TargetStatusCode = targetStatusCode
             },
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
 
-        return await connection.QuerySingleAsync<bool>(command);
+        var result = await connection.QuerySingleAsync<byte>(command);
+        return result switch
+        {
+            0 => false,
+            1 => true,
+            2 => throw new AppointmentStatusConflictException(),
+            _ => throw new InvalidOperationException(
+                $"Unexpected appointment transition result: {result}.")
+        };
     }
 
     private static AppointmentData ToData(AppointmentRow row) =>

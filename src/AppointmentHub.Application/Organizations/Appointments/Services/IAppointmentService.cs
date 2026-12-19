@@ -30,4 +30,16 @@ public interface IAppointmentService
         long organizationId,
         long appointmentId,
         CancellationToken cancellationToken);
+
+    Task<bool> CompleteAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken);
+
+    Task<bool> MarkNoShowAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken);
 }

@@ -108,6 +108,20 @@ public sealed class AppointmentService(
         CancellationToken cancellationToken) =>
         repository.CancelAsync(userId, organizationId, appointmentId, cancellationToken);
 
+    public Task<bool> CompleteAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken) =>
+        repository.CompleteAsync(userId, organizationId, appointmentId, cancellationToken);
+
+    public Task<bool> MarkNoShowAsync(
+        long userId,
+        long organizationId,
+        long appointmentId,
+        CancellationToken cancellationToken) =>
+        repository.MarkNoShowAsync(userId, organizationId, appointmentId, cancellationToken);
+
     private static AppointmentResponse ToResponse(AppointmentData appointment) =>
         new(
             appointment.AppointmentId,
