@@ -21,7 +21,7 @@ public sealed class PublicBookingController(IPublicBookingService publicBookingS
     [ProducesResponseType(typeof(IReadOnlyList<PublicBookingOptionResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<IReadOnlyList<PublicBookingOptionResponse>>> GetOptions(
         string publicSlug,
         CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public sealed class PublicBookingController(IPublicBookingService publicBookingS
     [ProducesResponseType(typeof(AvailabilityResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<AvailabilityResponse>> GetAvailability(
         string publicSlug,
         [FromQuery] long staffUserId,
@@ -82,6 +82,7 @@ public sealed class PublicBookingController(IPublicBookingService publicBookingS
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<GuestBookingVerificationResponse>> RequestVerification(
         string publicSlug,
         [FromBody] RequestGuestBookingVerificationRequest request,

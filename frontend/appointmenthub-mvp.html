@@ -1,0 +1,5018 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="AppointmentHub MVP product flow and screen design blueprint"
+    />
+    <title>AppointmentHub — MVP product blueprint</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --canvas: #f7f8f6;
+        --surface: #fff;
+        --surface-soft: #f1f5f2;
+        --ink: #1d2b29;
+        --muted: #6b7976;
+        --subtle: #93a09d;
+        --line: #e4e9e5;
+        --line-strong: #d7e0db;
+        --teal: #2f6864;
+        --teal-dark: #245550;
+        --teal-soft: #e6f0ec;
+        --mint: #cde4da;
+        --amber: #a96622;
+        --amber-soft: #fff2df;
+        --red: #a84949;
+        --red-soft: #fff0ef;
+        --blue: #446e9a;
+        --blue-soft: #edf4fb;
+        --green: #357555;
+        --green-soft: #e9f5ed;
+        --shadow: 0 16px 42px rgb(34 56 50 / 6%);
+        --radius-card: 18px;
+        --radius-control: 11px;
+        --sidebar-width: 250px;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 86% 4%, rgb(205 228 218 / 38%), transparent 29rem),
+          var(--canvas);
+        font-size: 14px;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        color: inherit;
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .app-shell {
+        display: grid;
+        min-height: 100vh;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+        padding: 22px 15px 16px;
+        border-right: 1px solid var(--line);
+        background: rgb(255 255 255 / 84%);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 10px 24px;
+        font-size: 15px;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 39px;
+        height: 39px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--teal);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 850;
+        letter-spacing: -0.06em;
+      }
+
+      .workspace-switcher {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 4px 24px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--surface);
+      }
+
+      .workspace-avatar {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 10px;
+        background: #e9e3d6;
+        color: #695b3f;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .workspace-copy {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .workspace-copy strong,
+      .workspace-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .workspace-copy strong {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .workspace-copy span {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .nav-label {
+        margin: 0 11px 8px;
+        color: var(--subtle);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .nav-list {
+        display: grid;
+        gap: 4px;
+        margin: 0 0 21px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .nav-item {
+        display: flex;
+        min-height: 41px;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 11px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #596966;
+        font-size: 12px;
+        font-weight: 590;
+        text-align: left;
+        transition:
+          background 140ms ease,
+          color 140ms ease;
+        width: 100%;
+      }
+
+      .nav-item:hover {
+        background: #f2f6f3;
+        color: var(--teal-dark);
+      }
+
+      .nav-item[aria-current='page'] {
+        background: var(--teal-soft);
+        color: var(--teal-dark);
+        font-weight: 730;
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: currentColor;
+        font-size: 15px;
+      }
+
+      .nav-count {
+        display: grid;
+        min-width: 20px;
+        height: 20px;
+        place-items: center;
+        margin-left: auto;
+        padding: 0 5px;
+        border-radius: 99px;
+        background: #f0f3f1;
+        color: #61716d;
+        font-size: 10px;
+        font-weight: 720;
+      }
+
+      .sidebar-spacer {
+        flex: 1;
+      }
+
+      .setup-card {
+        margin: 8px 4px 15px;
+        padding: 13px;
+        border: 1px solid #dfe9e3;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #f3f8f4, #fff);
+      }
+
+      .setup-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 740;
+      }
+
+      .setup-card p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .progress-track {
+        height: 5px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #e5ece7;
+      }
+
+      .progress-track span {
+        display: block;
+        width: 68%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--teal);
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 9px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .profile-avatar {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid #d9e3dd;
+        border-radius: 50%;
+        background: #eff5f0;
+        color: var(--teal-dark);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .profile-copy {
+        min-width: 0;
+      }
+
+      .profile-copy strong,
+      .profile-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .profile-copy strong {
+        font-size: 11px;
+      }
+
+      .profile-copy span {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .main-column {
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 77px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 14px clamp(22px, 4vw, 58px);
+        border-bottom: 1px solid rgb(228 233 229 / 82%);
+        background: rgb(255 255 255 / 50%);
+      }
+
+      .topbar__left,
+      .topbar__right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .topbar__right {
+        justify-content: flex-end;
+      }
+
+      .mobile-brand {
+        display: none;
+      }
+
+      .environment-pill,
+      .eyebrow-pill,
+      .api-pill,
+      .status-pill,
+      .step-pill {
+        display: inline-flex;
+        min-height: 23px;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: rgb(255 255 255 / 78%);
+        color: #65736f;
+        font-size: 10px;
+        font-weight: 730;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .environment-pill {
+        border-color: #efdfc3;
+        background: #fff8ed;
+        color: #9c672c;
+      }
+
+      .environment-pill::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #d48e3d;
+        content: '';
+      }
+
+      .top-link {
+        color: var(--teal-dark);
+        font-size: 11px;
+        font-weight: 730;
+        text-decoration: none;
+      }
+
+      .top-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .main-content {
+        width: min(100%, 1500px);
+        margin: 0 auto;
+        padding: 31px clamp(22px, 4vw, 58px) 60px;
+      }
+
+      .screen {
+        display: none;
+        animation: enter 180ms ease-out;
+      }
+
+      .screen.is-active {
+        display: block;
+      }
+
+      @keyframes enter {
+        from {
+          transform: translateY(3px);
+          opacity: 0.65;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .page-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+
+      .page-heading__copy {
+        min-width: 0;
+      }
+
+      .breadcrumb {
+        margin-bottom: 9px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .breadcrumb span {
+        margin: 0 6px;
+        color: #abb5b1;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 7px;
+        font-size: clamp(25px, 3vw, 32px);
+        font-weight: 760;
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+      }
+
+      .page-subtitle {
+        max-width: 650px;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      h2 {
+        margin-bottom: 5px;
+        font-size: 16px;
+        font-weight: 730;
+        letter-spacing: -0.025em;
+      }
+
+      h3 {
+        margin-bottom: 4px;
+        font-size: 13px;
+        font-weight: 730;
+        letter-spacing: -0.01em;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 15px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        background: var(--teal);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 720;
+        text-decoration: none;
+        transition:
+          background 130ms ease,
+          border-color 130ms ease,
+          transform 130ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        background: var(--teal-dark);
+      }
+
+      .button:active {
+        transform: translateY(0);
+      }
+
+      .button--secondary {
+        border-color: var(--line-strong);
+        background: var(--surface);
+        color: #42534f;
+      }
+
+      .button--secondary:hover {
+        border-color: #b7c8bf;
+        background: #f7faf8;
+        color: var(--teal-dark);
+      }
+
+      .button--quiet {
+        min-height: 34px;
+        padding: 0 10px;
+        border-color: transparent;
+        background: transparent;
+        color: #53635f;
+      }
+
+      .button--quiet:hover {
+        background: var(--surface-soft);
+        color: var(--teal-dark);
+      }
+
+      .button--small {
+        min-height: 33px;
+        padding-inline: 10px;
+        font-size: 11px;
+      }
+
+      .button--danger {
+        border-color: #f0d7d4;
+        background: #fff;
+        color: var(--red);
+      }
+
+      .button--danger:hover {
+        background: var(--red-soft);
+      }
+
+      .icon-button {
+        display: grid;
+        width: 37px;
+        height: 37px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface);
+        color: #53635f;
+      }
+
+      .icon-button:hover {
+        border-color: #bed0c7;
+        color: var(--teal);
+      }
+
+      .card {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: rgb(255 255 255 / 95%);
+        box-shadow: var(--shadow);
+      }
+
+      .card-pad {
+        padding: 20px;
+      }
+
+      .card-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 17px;
+      }
+
+      .card-heading p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .tiny {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .status-pill {
+        border-color: transparent;
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .status-pill--amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .status-pill--blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .status-pill--red {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .api-pill {
+        min-height: 21px;
+        padding: 3px 7px;
+        border-color: #e3ebe6;
+        background: #f7faf8;
+        color: #667772;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9px;
+        font-weight: 580;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 17px;
+      }
+
+      .metric-card {
+        min-height: 125px;
+        padding: 17px 18px;
+      }
+
+      .metric-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 620;
+      }
+
+      .metric-icon {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        font-size: 15px;
+      }
+
+      .metric-value {
+        margin: 13px 0 3px;
+        font-size: 28px;
+        font-weight: 770;
+        letter-spacing: -0.06em;
+        line-height: 1;
+      }
+
+      .metric-note {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.9fr);
+        gap: 17px;
+      }
+
+      .appointment-list {
+        display: grid;
+      }
+
+      .appointment-row {
+        display: grid;
+        grid-template-columns:
+          61px minmax(150px, 1.2fr) minmax(115px, 1fr) minmax(100px, 0.8fr)
+          auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 68px;
+        border-top: 1px solid #eef1ee;
+      }
+
+      .appointment-row:first-child {
+        border-top: 0;
+      }
+
+      .appointment-time {
+        color: var(--teal-dark);
+        font-size: 12px;
+        font-weight: 740;
+      }
+
+      .person-cell {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .person-avatar {
+        display: grid;
+        width: 33px;
+        height: 33px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        background: #eff2e8;
+        color: #6d7048;
+        font-size: 10px;
+        font-weight: 780;
+      }
+
+      .person-avatar--blue {
+        background: #eaf1f7;
+        color: #4a6886;
+      }
+
+      .person-avatar--plum {
+        background: #f2eaf1;
+        color: #805c78;
+      }
+
+      .person-avatar--gold {
+        background: #fbf0df;
+        color: #947044;
+      }
+
+      .person-cell strong,
+      .person-cell span,
+      .service-cell strong,
+      .service-cell span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .person-cell strong,
+      .service-cell strong {
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .person-cell span,
+      .service-cell span {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .row-action {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 17px;
+      }
+
+      .row-action:hover {
+        color: var(--teal);
+      }
+
+      .overview-side {
+        display: grid;
+        align-content: start;
+        gap: 14px;
+      }
+
+      .booking-status-card {
+        overflow: hidden;
+        padding: 18px;
+        background:
+          radial-gradient(circle at 97% 2%, rgb(205 228 218 / 65%), transparent 140px), #fff;
+      }
+
+      .booking-status-card__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .booking-status-card p {
+        margin: 7px 0 15px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+
+      .share-link {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgb(255 255 255 / 80%);
+      }
+
+      .share-link code {
+        min-width: 0;
+        overflow: hidden;
+        color: var(--teal-dark);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .setup-list {
+        display: grid;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .setup-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #495a56;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .check-mark {
+        display: grid;
+        width: 17px;
+        height: 17px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .check-mark--pending {
+        border: 1px solid #dce5df;
+        background: #fff;
+        color: #94a09b;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 15px;
+      }
+
+      .toolbar-spacer {
+        flex: 1;
+      }
+
+      .control,
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-control);
+        outline: none;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 12px;
+        transition:
+          border-color 120ms ease,
+          box-shadow 120ms ease;
+      }
+
+      .control {
+        width: auto;
+        min-width: 145px;
+        min-height: 38px;
+        padding-block: 8px;
+        color: #52635f;
+      }
+
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus,
+      .control:focus {
+        border-color: #6d9c91;
+        box-shadow: 0 0 0 3px rgb(47 104 100 / 11%);
+      }
+
+      .field label {
+        display: block;
+        margin: 0 0 6px;
+        color: #3e4e4b;
+        font-size: 11px;
+        font-weight: 690;
+      }
+
+      .field textarea {
+        min-height: 82px;
+        resize: vertical;
+      }
+
+      .field small {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .form-grid--three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .field--wide {
+        grid-column: 1 / -1;
+      }
+
+      .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        margin-top: 17px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 13px 15px;
+        border-bottom: 1px solid #edf0ed;
+        vertical-align: middle;
+      }
+
+      th {
+        background: #fafbf9;
+        color: #77847f;
+        font-size: 9px;
+        font-weight: 790;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      td {
+        color: #43534f;
+        font-size: 11px;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td strong {
+        color: var(--ink);
+        font-weight: 720;
+      }
+
+      .cell-stack strong,
+      .cell-stack span {
+        display: block;
+      }
+
+      .cell-stack span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .table-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+
+      .tab-list {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f4f6f4;
+        width: fit-content;
+      }
+
+      .tab-button {
+        min-height: 34px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 680;
+      }
+
+      .tab-button[aria-selected='true'] {
+        background: #fff;
+        box-shadow: 0 1px 5px rgb(34 56 50 / 9%);
+        color: var(--teal-dark);
+      }
+
+      .hours-table th,
+      .hours-table td {
+        padding: 10px 12px;
+      }
+
+      .hours-table td {
+        font-size: 10px;
+      }
+
+      .day-name {
+        color: #354641;
+        font-weight: 700;
+      }
+
+      .time-chip {
+        display: inline-flex;
+        min-height: 27px;
+        align-items: center;
+        padding: 5px 8px;
+        border: 1px solid #e6ece8;
+        border-radius: 8px;
+        background: #f8faf8;
+        color: #52635e;
+        font-size: 10px;
+      }
+
+      .staff-cell {
+        display: flex;
+        min-width: 150px;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .staff-cell strong,
+      .staff-cell span {
+        display: block;
+      }
+
+      .staff-cell strong {
+        color: var(--ink);
+        font-size: 11px;
+      }
+
+      .staff-cell span {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .schedule-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .schedule-table {
+        width: 100%;
+        min-width: 860px;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      .schedule-table th,
+      .schedule-table td {
+        padding: 10px;
+        border-right: 1px solid #edf0ed;
+        border-bottom: 1px solid #edf0ed;
+        font-size: 10px;
+        vertical-align: middle;
+      }
+
+      .schedule-table thead th {
+        min-height: 38px;
+        background: #fafbf9;
+        color: #73817c;
+        font-weight: 760;
+        white-space: nowrap;
+      }
+
+      .schedule-table tbody th {
+        background: #fbfcfb;
+        color: #566661;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .schedule-table tr > :last-child {
+        border-right: 0;
+      }
+
+      .schedule-table tbody tr:last-child > * {
+        border-bottom: 0;
+      }
+
+      .schedule-block {
+        display: block;
+        margin: 1px 0;
+        padding: 7px 6px;
+        border-left: 2px solid #6c9e8d;
+        border-radius: 0 6px 6px 0;
+        background: #eaf3ed;
+        color: #376557;
+        font-size: 9px;
+        line-height: 1.35;
+      }
+
+      .schedule-block--off {
+        border-color: #d8dfe0;
+        background: #f1f3f3;
+        color: #8b9694;
+      }
+
+      .callout {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 13px 15px;
+        border: 1px solid #dce9e2;
+        border-radius: 13px;
+        background: #f4f9f5;
+        color: #49645a;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .callout--amber {
+        border-color: #f0e2c9;
+        background: #fff9ee;
+        color: #8d672f;
+      }
+
+      .callout strong {
+        color: #2f5c50;
+      }
+
+      .callout--amber strong {
+        color: #8a5e22;
+      }
+
+      .callout-icon {
+        display: grid;
+        width: 21px;
+        height: 21px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 7px;
+        background: rgb(47 104 100 / 10%);
+        font-size: 12px;
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 15px 0;
+        border-top: 1px solid #edf0ed;
+      }
+
+      .toggle-copy strong,
+      .toggle-copy span {
+        display: block;
+      }
+
+      .toggle-copy strong {
+        font-size: 12px;
+      }
+
+      .toggle-copy span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .switch {
+        position: relative;
+        display: inline-flex;
+        width: 44px;
+        height: 25px;
+        flex: 0 0 auto;
+      }
+
+      .switch input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .switch-track {
+        position: absolute;
+        inset: 0;
+        border: 1px solid #cbd5cf;
+        border-radius: 99px;
+        background: #e8ece9;
+        cursor: pointer;
+        transition: 140ms ease;
+      }
+
+      .switch-track::after {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+        content: '';
+        transition: 140ms ease;
+      }
+
+      .switch input:checked + .switch-track {
+        border-color: var(--teal);
+        background: var(--teal);
+      }
+
+      .switch input:checked + .switch-track::after {
+        transform: translateX(19px);
+      }
+
+      .switch input:focus-visible + .switch-track {
+        outline: 3px solid rgb(47 104 100 / 22%);
+        outline-offset: 2px;
+      }
+
+      .public-link-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 13px;
+        margin-top: 17px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fafcfb;
+      }
+
+      .public-link-card__label {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .public-link-card code {
+        color: var(--teal-dark);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .booking-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .booking-main-card {
+        display: grid;
+        gap: 19px;
+        padding: clamp(17px, 3vw, 25px);
+      }
+
+      .booking-progress {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+
+      .booking-progress-step {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #9aa5a0;
+        font-size: 10px;
+        font-weight: 670;
+      }
+
+      .booking-progress-step span {
+        display: grid;
+        width: 23px;
+        height: 23px;
+        place-items: center;
+        border: 1px solid #dce4df;
+        border-radius: 50%;
+        background: #fff;
+        color: #7e8d87;
+        font-size: 9px;
+      }
+
+      .booking-progress-step.is-current {
+        color: var(--teal-dark);
+      }
+
+      .booking-progress-step.is-current span,
+      .booking-progress-step.is-done span {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #fff;
+      }
+
+      .booking-progress-line {
+        width: 24px;
+        height: 1px;
+        background: #e2e8e4;
+      }
+
+      .booking-stage {
+        display: none;
+      }
+
+      .booking-stage.is-active {
+        display: block;
+        animation: enter 180ms ease-out;
+      }
+
+      .stage-title {
+        margin-bottom: 5px;
+        font-size: 20px;
+        letter-spacing: -0.045em;
+      }
+
+      .stage-copy {
+        margin-bottom: 18px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .slot-button {
+        min-height: 39px;
+        border: 1px solid #d5e0dc;
+        border-radius: 10px;
+        background: #fff;
+        color: #315a55;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .slot-button:hover,
+      .slot-button[aria-pressed='true'] {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #fff;
+      }
+
+      .booking-summary {
+        position: sticky;
+        top: 18px;
+        padding: 19px;
+      }
+
+      .booking-summary__brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 19px;
+        font-size: 13px;
+        font-weight: 740;
+      }
+
+      .booking-summary__brand .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+
+      .summary-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-top: 1px solid #edf0ed;
+        font-size: 10px;
+      }
+
+      .summary-item span {
+        color: var(--muted);
+      }
+
+      .summary-item strong {
+        max-width: 62%;
+        color: #354641;
+        font-weight: 690;
+        text-align: right;
+      }
+
+      .booking-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 6px;
+        padding-top: 13px;
+        border-top: 1px solid var(--line-strong);
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .confirmation-mark {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        margin: 5px 0 17px;
+        border-radius: 50%;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 25px;
+        font-weight: 800;
+      }
+
+      .auth-layout {
+        display: grid;
+        min-height: 650px;
+        grid-template-columns: minmax(0, 1fr) minmax(330px, 0.8fr);
+        overflow: hidden;
+      }
+
+      .auth-aside {
+        display: flex;
+        min-height: 100%;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(25px, 4vw, 43px);
+        background:
+          radial-gradient(circle at 82% 15%, rgb(255 255 255 / 18%), transparent 200px),
+          linear-gradient(145deg, #2f6864, #214f4b);
+        color: #fff;
+      }
+
+      .auth-aside .brand-mark {
+        background: rgb(255 255 255 / 17%);
+      }
+
+      .auth-aside h2 {
+        max-width: 430px;
+        margin: 0 0 13px;
+        font-size: clamp(30px, 4vw, 45px);
+        letter-spacing: -0.055em;
+        line-height: 1.05;
+      }
+
+      .auth-aside p {
+        max-width: 390px;
+        margin: 0;
+        color: rgb(255 255 255 / 78%);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .auth-art {
+        display: grid;
+        width: min(100%, 320px);
+        aspect-ratio: 1.55;
+        place-items: center;
+        align-self: flex-end;
+        border: 1px solid rgb(255 255 255 / 18%);
+        border-radius: 22px;
+        background: rgb(255 255 255 / 9%);
+      }
+
+      .calendar-art {
+        width: 72%;
+        padding: 15px;
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 14px 35px rgb(10 30 27 / 18%);
+      }
+
+      .calendar-art__top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 13px;
+        font-size: 10px;
+        font-weight: 760;
+      }
+
+      .calendar-art__dots {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+
+      .calendar-art__dots span {
+        display: grid;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 7px;
+        background: #f3f6f3;
+        color: #6f7a76;
+        font-size: 8px;
+      }
+
+      .calendar-art__dots span:nth-child(7),
+      .calendar-art__dots span:nth-child(12) {
+        background: var(--teal);
+        color: #fff;
+      }
+
+      .auth-form-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(22px, 4vw, 48px);
+      }
+
+      .auth-form {
+        width: min(100%, 390px);
+      }
+
+      .auth-form h1 {
+        font-size: 26px;
+      }
+
+      .auth-form > p {
+        margin-bottom: 21px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .auth-form .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-form .button {
+        width: 100%;
+      }
+
+      .auth-switch {
+        margin-top: 15px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .auth-switch button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--teal);
+        font-size: inherit;
+        font-weight: 750;
+      }
+
+      .prototype-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin: 0 0 20px;
+        padding: 11px 13px;
+        border: 1px solid #f0e2c9;
+        border-radius: 12px;
+        background: #fff9ee;
+        color: #815d2b;
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .blueprint {
+        margin: 35px clamp(22px, 4vw, 58px) 60px;
+        padding: clamp(20px, 4vw, 38px);
+        border: 1px solid var(--line);
+        border-radius: 21px;
+        background: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .blueprint-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 22px;
+      }
+
+      .blueprint h2 {
+        font-size: 23px;
+        letter-spacing: -0.045em;
+      }
+
+      .blueprint h3 {
+        margin: 22px 0 9px;
+        font-size: 14px;
+      }
+
+      .blueprint p,
+      .blueprint li {
+        color: #586762;
+        font-size: 11px;
+        line-height: 1.65;
+      }
+
+      .blueprint ol,
+      .blueprint ul {
+        padding-left: 19px;
+      }
+
+      .blueprint li {
+        margin: 5px 0;
+      }
+
+      .blueprint-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .blueprint-panel {
+        padding: 17px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: #fcfdfc;
+      }
+
+      .blueprint-panel h3 {
+        margin-top: 0;
+      }
+
+      .blueprint-panel p:last-child,
+      .blueprint-panel ul:last-child,
+      .blueprint-panel ol:last-child {
+        margin-bottom: 0;
+      }
+
+      .blueprint-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+      }
+
+      .blueprint-table {
+        min-width: 790px;
+      }
+
+      .blueprint-table td,
+      .blueprint-table th {
+        padding: 9px 11px;
+        font-size: 10px;
+      }
+
+      .blueprint-table code,
+      .inline-code {
+        color: #315b55;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10px;
+      }
+
+      .prompt-box {
+        position: relative;
+        padding: 16px;
+        border: 1px solid #d9e8df;
+        border-radius: 13px;
+        background: #f4f9f5;
+      }
+
+      .prompt-box pre {
+        margin: 0;
+        color: #3d5149;
+        font-family: inherit;
+        font-size: 11px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+      }
+
+      .prompt-copy {
+        float: right;
+        margin: 0 0 10px 12px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 20;
+        max-width: min(390px, calc(100vw - 32px));
+        padding: 13px 16px;
+        border: 1px solid #d8e6dd;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 15px 38px rgb(28 47 41 / 16%);
+        color: #355a4d;
+        font-size: 11px;
+        font-weight: 650;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition:
+          opacity 160ms ease,
+          transform 160ms ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .screen-reader-note {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 1120px) {
+        :root {
+          --sidebar-width: 220px;
+        }
+
+        .metric-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .appointment-row {
+          grid-template-columns: 55px minmax(130px, 1.2fr) minmax(100px, 1fr) auto;
+        }
+
+        .appointment-row .appointment-row__location {
+          display: none;
+        }
+      }
+
+      @media (max-width: 850px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: sticky;
+          z-index: 5;
+          top: 0;
+          display: block;
+          width: 100%;
+          height: auto;
+          padding: 10px 15px 8px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          background: rgb(255 255 255 / 96%);
+        }
+
+        .sidebar > .brand,
+        .workspace-switcher,
+        .sidebar > .nav-label,
+        .sidebar > .sidebar-spacer,
+        .setup-card,
+        .profile {
+          display: none;
+        }
+
+        .sidebar .nav-list--main,
+        .sidebar > .nav-list:not(.nav-list--main) {
+          display: flex;
+          overflow-x: auto;
+          gap: 4px;
+          margin: 0;
+          padding-bottom: 2px;
+          scrollbar-width: thin;
+        }
+
+        .nav-item {
+          width: auto;
+          min-height: 37px;
+          flex: 0 0 auto;
+          padding-inline: 10px;
+          font-size: 11px;
+        }
+
+        .nav-icon {
+          width: 16px;
+        }
+
+        .main-content {
+          padding-top: 23px;
+        }
+
+        .topbar {
+          min-height: 60px;
+          padding-inline: 20px;
+        }
+
+        .mobile-brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 12px;
+          font-weight: 760;
+        }
+
+        .mobile-brand .brand-mark {
+          width: 28px;
+          height: 28px;
+          border-radius: 9px;
+          font-size: 10px;
+        }
+
+        .dashboard-grid,
+        .booking-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .booking-summary {
+          position: static;
+          grid-row: 1;
+        }
+
+        .auth-layout {
+          min-height: 0;
+          grid-template-columns: 1fr;
+        }
+
+        .auth-aside {
+          min-height: 230px;
+          gap: 24px;
+        }
+
+        .auth-art {
+          display: none;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 9px;
+          padding-block: 11px;
+        }
+
+        .topbar__left,
+        .topbar__right {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .main-content {
+          padding: 21px 14px 42px;
+        }
+
+        .page-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 13px;
+          margin-bottom: 18px;
+        }
+
+        .page-heading > .button,
+        .page-heading > .button-group {
+          width: 100%;
+        }
+
+        .button-group {
+          display: flex;
+          gap: 8px;
+        }
+
+        .button-group .button {
+          flex: 1;
+        }
+
+        .metric-grid {
+          gap: 9px;
+        }
+
+        .metric-card {
+          min-height: 108px;
+          padding: 13px;
+        }
+
+        .metric-value {
+          font-size: 24px;
+        }
+
+        .dashboard-grid {
+          gap: 11px;
+        }
+
+        .card-pad {
+          padding: 15px;
+        }
+
+        .appointment-row {
+          grid-template-columns: 46px minmax(100px, 1fr) auto;
+          gap: 8px;
+          min-height: 61px;
+        }
+
+        .appointment-row .appointment-row__service {
+          display: none;
+        }
+
+        .appointment-row .status-pill {
+          font-size: 9px;
+        }
+
+        .form-grid,
+        .form-grid--three {
+          grid-template-columns: 1fr;
+        }
+
+        .field--wide {
+          grid-column: auto;
+        }
+
+        .public-link-card {
+          grid-template-columns: 1fr;
+        }
+
+        .public-link-card .button {
+          width: 100%;
+        }
+
+        .slot-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .booking-progress {
+          justify-content: space-between;
+          gap: 3px;
+        }
+
+        .booking-progress-step {
+          gap: 4px;
+          font-size: 9px;
+        }
+
+        .booking-progress-line {
+          width: 9px;
+        }
+
+        .blueprint {
+          margin: 20px 14px 35px;
+          padding: 18px 14px;
+        }
+
+        .blueprint-header {
+          flex-direction: column;
+        }
+
+        .blueprint-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <a class="brand" href="#dashboard" data-go="dashboard">
+          <span class="brand-mark">ah</span>
+          <span>AppointmentHub</span>
+        </a>
+
+        <div class="workspace-switcher" aria-label="Current organization">
+          <span class="workspace-avatar">NW</span>
+          <span class="workspace-copy">
+            <strong>Northwind Wellness</strong>
+            <span>Workspace · Owner</span>
+          </span>
+          <span aria-hidden="true" class="muted">⌄</span>
+        </div>
+
+        <p class="nav-label">Workspace</p>
+        <ul class="nav-list nav-list--main">
+          <li>
+            <button class="nav-item" data-nav="dashboard" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">⌂</span>Overview
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="appointments">
+              <span class="nav-icon" aria-hidden="true">◷</span>Appointments
+              <span class="nav-count">8</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="nav-label">Manage</p>
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item" data-nav="services">
+              <span class="nav-icon" aria-hidden="true">✳</span>Services
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="locations">
+              <span class="nav-icon" aria-hidden="true">⌖</span>Locations
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="team">
+              <span class="nav-icon" aria-hidden="true">♧</span>Team
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="schedule">
+              <span class="nav-icon" aria-hidden="true">▦</span>Schedule & time off
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="online">
+              <span class="nav-icon" aria-hidden="true">↗</span>Online booking
+              <span class="nav-count">●</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="nav-label">Getting started</p>
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item" data-nav="login">
+              <span class="nav-icon" aria-hidden="true">↪</span>Sign in
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="onboarding">
+              <span class="nav-icon" aria-hidden="true">＋</span>Create workspace
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="invite">
+              <span class="nav-icon" aria-hidden="true">✉</span>Accept team invite
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-nav="public-booking">
+              <span class="nav-icon" aria-hidden="true">◎</span>Customer booking preview
+            </button>
+          </li>
+        </ul>
+
+        <div class="sidebar-spacer"></div>
+        <div class="setup-card">
+          <div class="setup-card__top">
+            <span>Workspace setup</span>
+            <span>4 of 6</span>
+          </div>
+          <p>Finish your schedule and booking settings to open your page.</p>
+          <div class="progress-track" aria-label="Workspace setup 68% complete">
+            <span></span>
+          </div>
+        </div>
+        <div class="profile">
+          <span class="profile-avatar">AM</span>
+          <span class="profile-copy">
+            <strong>Alex Morgan</strong>
+            <span>Owner account</span>
+          </span>
+          <button
+            class="icon-button"
+            style="width: 30px; height: 30px; margin-left: auto; border: 0"
+            data-go="login"
+            aria-label="Sign in screen"
+          >
+            ⇥
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar__left">
+            <a class="mobile-brand" href="#dashboard" data-go="dashboard">
+              <span class="brand-mark">ah</span>AppointmentHub
+            </a>
+            <span class="environment-pill">Interactive design prototype</span>
+          </div>
+          <div class="topbar__right">
+            <a class="top-link" href="#blueprint">Product flow & AI design brief ↓</a>
+            <button class="icon-button" data-go="online" aria-label="Preview online booking">
+              ↗
+            </button>
+            <span class="profile-avatar" aria-label="Alex Morgan">AM</span>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <section class="screen is-active" id="screen-dashboard" data-screen="dashboard">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+                <h1>Good morning, Alex <span aria-hidden="true">✦</span></h1>
+                <p class="page-subtitle">Here’s what’s happening at Northwind Wellness today.</p>
+              </div>
+              <div class="button-group">
+                <button class="button button--secondary" data-go="public-booking">
+                  Preview booking page <span aria-hidden="true">↗</span>
+                </button>
+                <button class="button" data-action="go-new-appointment">
+                  <span aria-hidden="true">＋</span> New appointment
+                </button>
+              </div>
+            </div>
+
+            <div class="metric-grid" aria-label="Today's summary">
+              <article class="card metric-card">
+                <div class="metric-card__top">
+                  <span>Appointments today</span>
+                  <span class="metric-icon" aria-hidden="true">◷</span>
+                </div>
+                <p class="metric-value">12</p>
+                <span class="metric-note">Across 2 locations</span>
+              </article>
+              <article class="card metric-card">
+                <div class="metric-card__top">
+                  <span>Needs attention</span>
+                  <span
+                    class="metric-icon"
+                    style="background: var(--amber-soft); color: var(--amber)"
+                    aria-hidden="true"
+                    >!</span
+                  >
+                </div>
+                <p class="metric-value">2</p>
+                <span class="metric-note">Upcoming in the next hour</span>
+              </article>
+              <article class="card metric-card">
+                <div class="metric-card__top">
+                  <span>Active services</span>
+                  <span class="metric-icon" aria-hidden="true">✳</span>
+                </div>
+                <p class="metric-value">6</p>
+                <span class="metric-note">Offered at your locations</span>
+              </article>
+              <article class="card metric-card">
+                <div class="metric-card__top">
+                  <span>Online booking</span>
+                  <span
+                    class="metric-icon"
+                    style="background: var(--green-soft); color: var(--green)"
+                    aria-hidden="true"
+                    >↗</span
+                  >
+                </div>
+                <p class="metric-value" style="font-size: 21px; letter-spacing: -0.04em">Open</p>
+                <span class="metric-note">Your page is accepting bookings</span>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="card card-pad">
+                <div class="card-heading">
+                  <div>
+                    <h2>Today’s appointments</h2>
+                    <p>Sunday, 20 December · Local time</p>
+                  </div>
+                  <button class="button button--quiet button--small" data-go="appointments">
+                    View schedule <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <div class="appointment-list">
+                  <div class="appointment-row">
+                    <span class="appointment-time">9:00 AM</span>
+                    <span class="person-cell">
+                      <span class="person-avatar">JL</span>
+                      <span><strong>Jordan Lee</strong><span>First visit</span></span>
+                    </span>
+                    <span class="service-cell appointment-row__service">
+                      <strong>Initial consultation</strong><span>60 minutes</span>
+                    </span>
+                    <span class="service-cell appointment-row__location">
+                      <strong>Downtown studio</strong><span>with Maya</span>
+                    </span>
+                    <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                  </div>
+                  <div class="appointment-row">
+                    <span class="appointment-time">10:30 AM</span>
+                    <span class="person-cell">
+                      <span class="person-avatar person-avatar--blue">SC</span>
+                      <span><strong>Sam Chen</strong><span>Returning</span></span>
+                    </span>
+                    <span class="service-cell appointment-row__service">
+                      <strong>Follow-up session</strong><span>30 minutes</span>
+                    </span>
+                    <span class="service-cell appointment-row__location">
+                      <strong>Downtown studio</strong><span>with Alex</span>
+                    </span>
+                    <span class="status-pill status-pill--amber"
+                      ><span class="status-dot"></span>Scheduled</span
+                    >
+                  </div>
+                  <div class="appointment-row">
+                    <span class="appointment-time">11:00 AM</span>
+                    <span class="person-cell">
+                      <span class="person-avatar person-avatar--plum">RP</span>
+                      <span><strong>Riley Parker</strong><span>Returning</span></span>
+                    </span>
+                    <span class="service-cell appointment-row__service">
+                      <strong>Wellness assessment</strong><span>45 minutes</span>
+                    </span>
+                    <span class="service-cell appointment-row__location">
+                      <strong>Westside clinic</strong><span>with Maya</span>
+                    </span>
+                    <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                  </div>
+                  <div class="appointment-row">
+                    <span class="appointment-time">1:30 PM</span>
+                    <span class="person-cell">
+                      <span class="person-avatar person-avatar--gold">AT</span>
+                      <span><strong>Alex Taylor</strong><span>First visit</span></span>
+                    </span>
+                    <span class="service-cell appointment-row__service">
+                      <strong>Initial consultation</strong><span>60 minutes</span>
+                    </span>
+                    <span class="service-cell appointment-row__location">
+                      <strong>Westside clinic</strong><span>with Jordan</span>
+                    </span>
+                    <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                  </div>
+                </div>
+                <div style="padding-top: 14px">
+                  <span class="api-pill">AppointmentsService.appointmentsGetAll</span>
+                  <span class="api-pill">GET /api/appointments</span>
+                </div>
+              </section>
+
+              <div class="overview-side">
+                <section class="card booking-status-card">
+                  <div class="booking-status-card__top">
+                    <div>
+                      <h2>Online booking</h2>
+                      <p>Your public page is live and ready to share.</p>
+                    </div>
+                    <span class="status-pill"><span class="status-dot"></span>Live</span>
+                  </div>
+                  <div class="share-link">
+                    <code>https://appointmenthub.example/book/northwind-wellness</code>
+                    <button class="icon-button" data-copy-link aria-label="Copy booking link">
+                      ⧉
+                    </button>
+                  </div>
+                  <div style="margin-top: 12px">
+                    <button class="button button--secondary button--small" data-go="online">
+                      Manage booking page
+                    </button>
+                  </div>
+                </section>
+
+                <section class="card card-pad">
+                  <div class="card-heading">
+                    <div>
+                      <h2>Finish your setup</h2>
+                      <p>A few details make availability accurate.</p>
+                    </div>
+                    <span class="eyebrow-pill">4 / 6</span>
+                  </div>
+                  <ul class="setup-list">
+                    <li><span class="check-mark">✓</span>Workspace and first location created</li>
+                    <li><span class="check-mark">✓</span>Services and prices added</li>
+                    <li><span class="check-mark">✓</span>Team members invited</li>
+                    <li>
+                      <span class="check-mark check-mark--pending">4</span>Confirm weekly staff
+                      schedules
+                    </li>
+                    <li>
+                      <span class="check-mark check-mark--pending">5</span>Review public booking
+                      settings
+                    </li>
+                  </ul>
+                  <div style="margin-top: 15px">
+                    <button class="button button--secondary button--small" data-go="schedule">
+                      Continue setup <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-appointments" data-screen="appointments">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Workspace <span>/</span> Appointments</div>
+                <h1>Appointments</h1>
+                <p class="page-subtitle">Review your schedule and update appointment outcomes.</p>
+              </div>
+              <button class="button" data-action="show-appointment-form">
+                <span aria-hidden="true">＋</span> New appointment
+              </button>
+            </div>
+            <div class="toolbar">
+              <select class="control" aria-label="Filter by date">
+                <option>Today · Dec 20</option>
+                <option>This week</option>
+                <option>Choose date range</option>
+              </select>
+              <select class="control" aria-label="Filter by location">
+                <option>All locations</option>
+                <option>Downtown studio</option>
+                <option>Westside clinic</option>
+              </select>
+              <select class="control" aria-label="Filter by staff member">
+                <option>All team members</option>
+                <option>Maya Patel</option>
+                <option>Alex Morgan</option>
+              </select>
+              <span class="toolbar-spacer"></span>
+              <span class="api-pill">fromDate · toDate · locationId · staffUserId</span>
+            </div>
+            <section class="card card-pad">
+              <div class="card-heading">
+                <div>
+                  <h2>Sunday, December 20</h2>
+                  <p>12 appointments · Times shown in each location’s time zone</p>
+                </div>
+                <span class="status-pill status-pill--blue">Today</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Customer</th>
+                      <th>Service</th>
+                      <th>Team member</th>
+                      <th>Location</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>9:00 AM</strong><br /><span class="tiny">60 min</span></td>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Jordan Lee</strong><span>jordan@example.com</span></span
+                        >
+                      </td>
+                      <td>Initial consultation</td>
+                      <td>Maya Patel</td>
+                      <td>Downtown studio</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                      </td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-complete"
+                          >
+                            Complete</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-cancel"
+                          >
+                            More
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>10:30 AM</strong><br /><span class="tiny">30 min</span></td>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Sam Chen</strong><span>sam@example.com</span></span
+                        >
+                      </td>
+                      <td>Follow-up session</td>
+                      <td>Alex Morgan</td>
+                      <td>Downtown studio</td>
+                      <td>
+                        <span class="status-pill status-pill--amber"
+                          ><span class="status-dot"></span>Scheduled</span
+                        >
+                      </td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-no-show"
+                          >
+                            No-show</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-cancel"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>11:00 AM</strong><br /><span class="tiny">45 min</span></td>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Riley Parker</strong><span>riley@example.com</span></span
+                        >
+                      </td>
+                      <td>Wellness assessment</td>
+                      <td>Maya Patel</td>
+                      <td>Westside clinic</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                      </td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-complete"
+                          >
+                            Complete</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-cancel"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>1:30 PM</strong><br /><span class="tiny">60 min</span></td>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Alex Taylor</strong><span>alex.t@example.com</span></span
+                        >
+                      </td>
+                      <td>Initial consultation</td>
+                      <td>Jordan Kim</td>
+                      <td>Westside clinic</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Scheduled</span>
+                      </td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-complete"
+                          >
+                            Complete</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-cancel"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px">
+                <span class="api-pill">AppointmentsService.appointmentsGetAll</span>
+                <span class="api-pill">appointmentsCreate</span>
+                <span class="api-pill">appointmentsCancel</span>
+                <span class="api-pill">appointmentsComplete</span>
+                <span class="api-pill">appointmentsMarkNoShow</span>
+              </div>
+            </section>
+            <section class="card card-pad" id="appointment-form" hidden style="margin-top: 16px">
+              <div class="card-heading">
+                <div>
+                  <h2>New appointment</h2>
+                  <p>Choose an API-returned available time before confirming the appointment.</p>
+                </div>
+                <button
+                  class="icon-button"
+                  data-action="hide-appointment-form"
+                  aria-label="Close form"
+                >
+                  ×
+                </button>
+              </div>
+              <form
+                class="mock-form"
+                data-message="Prototype only. Live UI checks staff availability first, then submits appointmentsCreate with the selected API-returned slot."
+              >
+                <div class="form-grid form-grid--three">
+                  <div class="field">
+                    <label for="admin-appointment-date">Date</label
+                    ><input id="admin-appointment-date" type="date" value="2026-12-20" required />
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-location">Location</label
+                    ><select id="admin-appointment-location">
+                      <option>Downtown studio</option>
+                      <option>Westside clinic</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-service">Service</label
+                    ><select id="admin-appointment-service">
+                      <option>Initial consultation · 60 min</option>
+                      <option>Follow-up session · 30 min</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-staff">Team member</label
+                    ><select id="admin-appointment-staff">
+                      <option>Maya Patel</option>
+                      <option>Alex Morgan</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-time">Available start time</label
+                    ><select id="admin-appointment-time">
+                      <option value="09:00:00">9:00 AM</option>
+                      <option value="10:30:00">10:30 AM</option>
+                      <option value="13:30:00">1:30 PM</option></select
+                    ><small>Replace these fixture slots with the availability response.</small>
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-name">Customer name</label
+                    ><input id="admin-appointment-name" required value="Jamie Rivera" />
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-phone">Customer phone</label
+                    ><input id="admin-appointment-phone" type="tel" required value="5551234567" />
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-email">Customer email (optional)</label
+                    ><input id="admin-appointment-email" type="email" value="jamie@example.com" />
+                  </div>
+                  <div class="field">
+                    <label for="admin-appointment-note">Note (optional)</label
+                    ><input id="admin-appointment-note" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Create appointment</button
+                  ><button
+                    class="button button--secondary"
+                    type="button"
+                    data-action="hide-appointment-form"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <p style="margin: 12px 0 0">
+                  <span class="api-pill">StaffAvailabilityService.staffAvailabilityGet</span
+                  ><span class="api-pill">POST /api/appointments</span>
+                </p>
+              </form>
+            </section>
+            <p class="screen-reader-note" style="margin-top: 11px">
+              Prototype note: use explicit confirmation for cancel/no-show actions and show the API
+              error if the status change fails.
+            </p>
+          </section>
+
+          <section class="screen" id="screen-services" data-screen="services">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Manage <span>/</span> Services</div>
+                <h1>Services</h1>
+                <p class="page-subtitle">
+                  Set what customers can book, with location-specific prices and durations.
+                </p>
+              </div>
+              <button class="button" data-action="show-service-form">
+                <span aria-hidden="true">＋</span> Add service
+              </button>
+            </div>
+            <section class="card card-pad" id="service-list">
+              <div class="card-heading">
+                <div>
+                  <h2>Your services</h2>
+                  <p>Price and duration are configured for each service location.</p>
+                </div>
+                <span class="api-pill">OrganizationsService.organizationsGetServices</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Locations</th>
+                      <th>Price</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Initial consultation</strong
+                          ><span>Personalized first-visit assessment</span></span
+                        >
+                      </td>
+                      <td>2 locations</td>
+                      <td>$95.00</td>
+                      <td>60 min</td>
+                      <td><span class="status-pill">Active</span></td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-edit-service"
+                          >
+                            Edit</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-deactivate-service"
+                          >
+                            Deactivate
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Follow-up session</strong
+                          ><span>Ongoing care and progress review</span></span
+                        >
+                      </td>
+                      <td>2 locations</td>
+                      <td>$55.00</td>
+                      <td>30 min</td>
+                      <td><span class="status-pill">Active</span></td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-edit-service"
+                          >
+                            Edit</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-deactivate-service"
+                          >
+                            Deactivate
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="cell-stack"
+                          ><strong>Wellness assessment</strong
+                          ><span>A focused review of your current goals</span></span
+                        >
+                      </td>
+                      <td>1 location</td>
+                      <td>$75.00</td>
+                      <td>45 min</td>
+                      <td><span class="status-pill">Active</span></td>
+                      <td>
+                        <div class="table-actions">
+                          <button
+                            class="button button--quiet button--small"
+                            data-action="mock-edit-service"
+                          >
+                            Edit</button
+                          ><button
+                            class="button button--quiet button--small"
+                            data-action="mock-deactivate-service"
+                          >
+                            Deactivate
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px">
+                <span class="api-pill">organizationsCreateService</span>
+                <span class="api-pill">organizationsUpdateService</span>
+                <span class="api-pill">organizationsSetServiceLocationOffer</span>
+                <span class="api-pill">organizationsDeactivateService</span>
+              </div>
+            </section>
+            <section class="card card-pad" id="service-form" hidden style="margin-top: 16px">
+              <div class="card-heading">
+                <div>
+                  <h2>Add a service</h2>
+                  <p>Create the service, then add a price and duration for each location.</p>
+                </div>
+                <button class="icon-button" data-action="hide-service-form" aria-label="Close form">
+                  ×
+                </button>
+              </div>
+              <form
+                class="mock-form"
+                data-message="Prototype only. Live UI creates the service first, then saves the location offer; if the offer fails, preserve the service and let the owner retry that step."
+              >
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="service-name">Service name</label
+                    ><input id="service-name" required value="New consultation" />
+                  </div>
+                  <div class="field">
+                    <label for="service-description">Description (optional)</label
+                    ><input
+                      id="service-description"
+                      placeholder="A short customer-facing description"
+                    />
+                  </div>
+                </div>
+                <h3 style="margin-top: 20px">Location offer</h3>
+                <div class="form-grid form-grid--three">
+                  <div class="field">
+                    <label for="service-location">Location</label
+                    ><select id="service-location">
+                      <option>Downtown studio</option>
+                      <option>Westside clinic</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="service-duration">Duration (minutes)</label
+                    ><input id="service-duration" type="number" min="1" value="45" />
+                  </div>
+                  <div class="field">
+                    <label for="service-price">Price</label
+                    ><input id="service-price" type="number" min="0" step="0.01" value="75.00" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Create service & offer</button
+                  ><button
+                    class="button button--secondary"
+                    type="button"
+                    data-action="hide-service-form"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <p style="margin: 12px 0 0">
+                  <span class="api-pill">POST /api/organizations/me/services</span>
+                  <span class="api-pill"
+                    >PUT /api/organizations/me/services/{serviceId}/locations/{locationId}</span
+                  >
+                </p>
+              </form>
+            </section>
+          </section>
+
+          <section class="screen" id="screen-locations" data-screen="locations">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Manage <span>/</span> Locations</div>
+                <h1>Locations</h1>
+                <p class="page-subtitle">
+                  Manage the places where your team works and customers can book.
+                </p>
+              </div>
+              <button class="button" data-action="show-location-form">
+                <span aria-hidden="true">＋</span> Add location
+              </button>
+            </div>
+            <div
+              class="dashboard-grid"
+              style="grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr)"
+            >
+              <section class="card card-pad">
+                <div class="card-heading">
+                  <div>
+                    <h2>Locations</h2>
+                    <p>Time zones apply to opening hours and appointments.</p>
+                  </div>
+                  <span class="api-pill">organizationsGetCurrent</span>
+                </div>
+                <div style="display: grid; gap: 10px">
+                  <button
+                    class="location-choice is-selected"
+                    data-action="select-location"
+                    style="
+                      display: flex;
+                      width: 100%;
+                      align-items: flex-start;
+                      gap: 11px;
+                      padding: 13px;
+                      border: 1px solid #bbd2c8;
+                      border-radius: 13px;
+                      background: #f5faf6;
+                      text-align: left;
+                    "
+                  >
+                    <span class="metric-icon" aria-hidden="true">⌖</span
+                    ><span class="cell-stack"
+                      ><strong>Downtown studio</strong
+                      ><span>18 Market Street · America/Chicago</span
+                      ><span class="status-pill" style="margin-top: 7px"
+                        >Default location</span
+                      ></span
+                    >
+                  </button>
+                  <button
+                    class="location-choice"
+                    data-action="select-location"
+                    style="
+                      display: flex;
+                      width: 100%;
+                      align-items: flex-start;
+                      gap: 11px;
+                      padding: 13px;
+                      border: 1px solid var(--line);
+                      border-radius: 13px;
+                      background: #fff;
+                      text-align: left;
+                    "
+                  >
+                    <span class="metric-icon" aria-hidden="true">⌖</span
+                    ><span class="cell-stack"
+                      ><strong>Westside clinic</strong><span>420 Lake Avenue · America/Chicago</span
+                      ><span class="tiny" style="margin-top: 7px"
+                        >Business hours configured</span
+                      ></span
+                    >
+                  </button>
+                </div>
+                <div style="margin-top: 14px">
+                  <span class="api-pill">GET /api/organizations/me/locations/{locationId}</span
+                  ><span class="api-pill">POST /api/organizations/me/locations</span>
+                </div>
+              </section>
+              <section class="card card-pad">
+                <div class="card-heading">
+                  <div>
+                    <h2>Downtown studio</h2>
+                    <p>Opening hours · Central time</p>
+                  </div>
+                  <button
+                    class="button button--secondary button--small"
+                    data-action="mock-save-hours"
+                  >
+                    Save hours
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="hours-table">
+                    <thead>
+                      <tr>
+                        <th>Day</th>
+                        <th>Opening hours</th>
+                        <th>Availability</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="day-name">Monday</td>
+                        <td><span class="time-chip">9:00 AM – 5:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Tuesday</td>
+                        <td><span class="time-chip">9:00 AM – 6:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Wednesday</td>
+                        <td><span class="time-chip">9:00 AM – 5:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Thursday</td>
+                        <td><span class="time-chip">10:00 AM – 6:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Friday</td>
+                        <td><span class="time-chip">9:00 AM – 4:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Saturday</td>
+                        <td><span class="time-chip">9:00 AM – 3:00 PM</span></td>
+                        <td><span class="status-pill">Open</span></td>
+                      </tr>
+                      <tr>
+                        <td class="day-name">Sunday</td>
+                        <td><span class="time-chip">Closed</span></td>
+                        <td><span class="status-pill status-pill--amber">Closed</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div style="margin-top: 13px">
+                  <span class="api-pill">organizationsGetBusinessHours</span
+                  ><span class="api-pill">organizationsUpdateBusinessHours</span>
+                </div>
+              </section>
+            </div>
+            <section class="card card-pad" id="location-form" hidden style="margin-top: 16px">
+              <div class="card-heading">
+                <div>
+                  <h2>Add a location</h2>
+                  <p>New locations begin with business hours to configure.</p>
+                </div>
+                <button
+                  class="icon-button"
+                  data-action="hide-location-form"
+                  aria-label="Close form"
+                >
+                  ×
+                </button>
+              </div>
+              <form
+                class="mock-form"
+                data-message="Location draft saved in this prototype. Configure its business hours next."
+              >
+                <div class="form-grid form-grid--three">
+                  <div class="field">
+                    <label for="location-name">Location name</label
+                    ><input id="location-name" required value="Uptown studio" />
+                  </div>
+                  <div class="field">
+                    <label for="location-timezone">Time zone</label
+                    ><select id="location-timezone">
+                      <option>America/Chicago</option>
+                      <option>America/New_York</option>
+                      <option>America/Los_Angeles</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="location-country">Country code</label
+                    ><input id="location-country" value="US" maxlength="2" />
+                  </div>
+                  <div class="field field--wide">
+                    <label for="location-address">Address</label
+                    ><input id="location-address" required value="100 Main Street" />
+                  </div>
+                  <div class="field">
+                    <label for="location-city">City</label
+                    ><input id="location-city" required value="Chicago" />
+                  </div>
+                  <div class="field">
+                    <label for="location-region">State / region</label
+                    ><input id="location-region" value="IL" />
+                  </div>
+                  <div class="field">
+                    <label for="location-postal">Postal code</label
+                    ><input id="location-postal" value="60601" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Create location</button
+                  ><button
+                    class="button button--secondary"
+                    type="button"
+                    data-action="hide-location-form"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </section>
+            <div class="callout" style="margin-top: 16px">
+              <span class="callout-icon">i</span
+              ><span
+                ><strong>Keep location editing honest.</strong> The current API supports creating
+                and reading locations, and getting/updating business hours. Do not design a
+                location-address edit action until the backend exposes it.</span
+              >
+            </div>
+          </section>
+
+          <section class="screen" id="screen-team" data-screen="team">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Manage <span>/</span> Team</div>
+                <h1>Your team</h1>
+                <p class="page-subtitle">
+                  Invite people, assign locations, and keep team access current.
+                </p>
+              </div>
+              <button class="button" data-action="show-invite-form">
+                <span aria-hidden="true">＋</span> Invite team member
+              </button>
+            </div>
+            <section class="card card-pad">
+              <div class="card-heading">
+                <div>
+                  <h2>Team members</h2>
+                  <p>Location assignments determine where a team member can be scheduled.</p>
+                </div>
+                <span class="api-pill">StaffService.staffGetAll</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Team member</th>
+                      <th>Role</th>
+                      <th>Locations</th>
+                      <th>Access</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="staff-cell"
+                          ><span class="person-avatar person-avatar--plum">MP</span
+                          ><span
+                            ><strong>Maya Patel</strong><span>maya@northwind.example</span></span
+                          ></span
+                        >
+                      </td>
+                      <td>Staff</td>
+                      <td>Downtown studio, Westside clinic</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Active</span>
+                      </td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-edit-team"
+                        >
+                          Manage locations
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="staff-cell"
+                          ><span class="person-avatar person-avatar--blue">JK</span
+                          ><span
+                            ><strong>Jordan Kim</strong><span>jordan@northwind.example</span></span
+                          ></span
+                        >
+                      </td>
+                      <td>Staff</td>
+                      <td>Westside clinic</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Active</span>
+                      </td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-edit-team"
+                        >
+                          Manage locations
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="staff-cell"
+                          ><span class="person-avatar">AM</span
+                          ><span
+                            ><strong>Alex Morgan</strong><span>alex@northwind.example</span></span
+                          ></span
+                        >
+                      </td>
+                      <td>Owner</td>
+                      <td>2 locations</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Active</span>
+                      </td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-edit-team"
+                        >
+                          View profile
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="staff-cell"
+                          ><span class="person-avatar person-avatar--gold">ST</span
+                          ><span
+                            ><strong>Skylar Thompson</strong
+                            ><span>skylar@northwind.example</span></span
+                          ></span
+                        >
+                      </td>
+                      <td>Staff</td>
+                      <td>Downtown studio</td>
+                      <td>
+                        <span class="status-pill"><span class="status-dot"></span>Active</span>
+                      </td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-edit-team"
+                        >
+                          Manage locations
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="margin-top: 14px">
+                <span class="api-pill">staffInvite</span
+                ><span class="api-pill">staffReplaceLocations</span
+                ><span class="api-pill">staffDeactivate</span
+                ><span class="api-pill">staffAccept</span>
+              </div>
+            </section>
+            <section class="card card-pad" id="invite-form" hidden style="margin-top: 16px">
+              <div class="card-heading">
+                <div>
+                  <h2>Invite a team member</h2>
+                  <p>They’ll accept using the invitation token and create a password.</p>
+                </div>
+                <button class="icon-button" data-action="hide-invite-form" aria-label="Close form">
+                  ×
+                </button>
+              </div>
+              <form
+                class="mock-form"
+                data-message="Invite action previewed. Live implementation calls StaffService.staffInvite; invite email delivery depends on the configured sender."
+              >
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="invite-name">Full name</label
+                    ><input id="invite-name" required value="Taylor Reed" />
+                  </div>
+                  <div class="field">
+                    <label for="invite-email">Email address</label
+                    ><input id="invite-email" type="email" required value="taylor@example.com" />
+                  </div>
+                  <div class="field">
+                    <label for="invite-role">Access role</label
+                    ><select id="invite-role">
+                      <option value="">Organization default</option></select
+                    ><small
+                      >Role code is optional. Send only a code supported by the backend.</small
+                    >
+                  </div>
+                  <div class="field">
+                    <label for="invite-locations">Locations</label
+                    ><select id="invite-locations" multiple size="2">
+                      <option selected>Downtown studio</option>
+                      <option>Westside clinic</option></select
+                    ><small>Use Ctrl/Cmd to select multiple locations.</small>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Send invitation</button
+                  ><button
+                    class="button button--secondary"
+                    type="button"
+                    data-action="hide-invite-form"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </section>
+            <div class="callout callout--amber" style="margin-top: 16px">
+              <span class="callout-icon">!</span
+              ><span
+                >The backend API supports invitation, acceptance, location assignment and
+                deactivation. It does not expose a team-member profile update endpoint; avoid
+                inventing edit-profile actions.</span
+              >
+            </div>
+          </section>
+
+          <section class="screen" id="screen-schedule" data-screen="schedule">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Manage <span>/</span> Schedule</div>
+                <h1>Schedule & time off</h1>
+                <p class="page-subtitle">
+                  Set recurring working hours and block planned time away.
+                </p>
+              </div>
+              <div class="button-group">
+                <button class="button button--secondary" data-action="show-timeoff-form">
+                  ＋ Add time off
+                </button>
+                <button class="button" data-action="mock-save-schedule">Save schedule</button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select class="control" aria-label="Select team member">
+                <option>Maya Patel</option>
+                <option>Alex Morgan</option>
+                <option>Jordan Kim</option>
+              </select>
+              <select class="control" aria-label="Select location">
+                <option>Downtown studio</option>
+                <option>Westside clinic</option>
+              </select>
+              <span class="toolbar-spacer"></span>
+              <span class="api-pill">staffUserId · locationId</span>
+            </div>
+            <div class="tab-list" role="tablist" aria-label="Schedule tools">
+              <button
+                class="tab-button"
+                role="tab"
+                aria-selected="true"
+                data-action="schedule-tab"
+                data-panel="weekly"
+              >
+                Weekly schedule
+              </button>
+              <button
+                class="tab-button"
+                role="tab"
+                aria-selected="false"
+                data-action="schedule-tab"
+                data-panel="timeoff"
+              >
+                Time off
+              </button>
+              <button
+                class="tab-button"
+                role="tab"
+                aria-selected="false"
+                data-action="schedule-tab"
+                data-panel="availability"
+              >
+                Availability preview
+              </button>
+            </div>
+            <section class="card card-pad schedule-panel" data-schedule-panel="weekly">
+              <div class="card-heading">
+                <div>
+                  <h2>Weekly working hours</h2>
+                  <p>Set one or more work intervals for each weekday.</p>
+                </div>
+                <span class="api-pill">StaffSchedulesService.staffSchedulesGet / Replace</span>
+              </div>
+              <div class="schedule-table-wrap">
+                <table class="schedule-table" aria-label="Maya Patel weekly schedule">
+                  <thead>
+                    <tr>
+                      <th scope="col">Day</th>
+                      <th scope="col">Monday</th>
+                      <th scope="col">Tuesday</th>
+                      <th scope="col">Wednesday</th>
+                      <th scope="col">Thursday</th>
+                      <th scope="col">Friday</th>
+                      <th scope="col">Saturday</th>
+                      <th scope="col">Sunday</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Working intervals</th>
+                      <td>
+                        <span class="schedule-block">9:00–12:00<br />1:00–5:00</span>
+                      </td>
+                      <td><span class="schedule-block">9:00–5:00</span></td>
+                      <td><span class="schedule-block">10:00–6:00</span></td>
+                      <td><span class="schedule-block">9:00–5:00</span></td>
+                      <td><span class="schedule-block">9:00–3:00</span></td>
+                      <td><span class="schedule-block schedule-block--off">Not scheduled</span></td>
+                      <td><span class="schedule-block">9:00–3:00</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="tiny" style="margin: 12px 0 0">
+                Intervals are submitted as day-of-week and opens/closes times. Location business
+                hours also constrain bookable slots.
+              </p>
+            </section>
+            <section class="card card-pad schedule-panel" data-schedule-panel="timeoff" hidden>
+              <div class="card-heading">
+                <div>
+                  <h2>Time off</h2>
+                  <p>Existing requests for Maya Patel at Downtown studio.</p>
+                </div>
+                <span class="api-pill">StaffTimeOffService.staffTimeOffGetAll</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Dates</th>
+                      <th>Time</th>
+                      <th>Reason</th>
+                      <th>Note</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Dec 24 – Dec 26</strong></td>
+                      <td>All day</td>
+                      <td>Holiday</td>
+                      <td>Winter break</td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-cancel-time-off"
+                        >
+                          Cancel time off
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Jan 08</strong></td>
+                      <td>1:00 PM – 5:00 PM</td>
+                      <td>Personal</td>
+                      <td>Appointment</td>
+                      <td>
+                        <button
+                          class="button button--quiet button--small"
+                          data-action="mock-cancel-time-off"
+                        >
+                          Cancel time off
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="form-actions">
+                <button
+                  class="button button--secondary button--small"
+                  data-action="show-timeoff-form"
+                >
+                  ＋ Add time off
+                </button>
+              </div>
+            </section>
+            <section class="card card-pad schedule-panel" data-schedule-panel="availability" hidden>
+              <div class="card-heading">
+                <div>
+                  <h2>Availability preview</h2>
+                  <p>Check slots using a service, date and staff/location selection.</p>
+                </div>
+                <span class="api-pill">StaffAvailabilityService.staffAvailabilityGet</span>
+              </div>
+              <div class="form-grid form-grid--three">
+                <div class="field">
+                  <label for="availability-service">Service</label
+                  ><select id="availability-service">
+                    <option>Initial consultation · 60 min</option>
+                    <option>Follow-up session · 30 min</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="availability-date">Date</label
+                  ><input id="availability-date" type="date" value="2026-12-22" />
+                </div>
+                <div class="field">
+                  <label for="availability-interval">Slot interval</label
+                  ><select id="availability-interval">
+                    <option>30 minutes</option>
+                    <option>15 minutes</option>
+                    <option>60 minutes</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top: 14px">
+                <button
+                  class="button button--secondary button--small"
+                  data-action="mock-check-availability"
+                >
+                  Check availability
+                </button>
+              </div>
+              <div class="slot-grid" style="max-width: 430px">
+                <button class="slot-button">9:00 AM</button
+                ><button class="slot-button">10:00 AM</button
+                ><button class="slot-button">11:30 AM</button
+                ><button class="slot-button">2:00 PM</button>
+              </div>
+              <p class="tiny" style="margin: 11px 0 0">
+                Preview only. Availability is calculated by the API; do not generate open slots in
+                the browser.
+              </p>
+            </section>
+            <section class="card card-pad" id="timeoff-form" hidden style="margin-top: 15px">
+              <div class="card-heading">
+                <div>
+                  <h2>Add time off</h2>
+                  <p>Block a full day or a specific time range for this staff member.</p>
+                </div>
+                <button class="icon-button" data-action="hide-timeoff-form" aria-label="Close form">
+                  ×
+                </button>
+              </div>
+              <form
+                class="mock-form"
+                data-message="Prototype only. Live UI creates the time-off record with StaffTimeOffService; submit dates and times in the selected location's time zone."
+              >
+                <div class="form-grid form-grid--three">
+                  <div class="field">
+                    <label for="timeoff-start-date">Start date</label
+                    ><input id="timeoff-start-date" type="date" value="2026-12-24" required />
+                  </div>
+                  <div class="field">
+                    <label for="timeoff-end-date">End date</label
+                    ><input id="timeoff-end-date" type="date" value="2026-12-26" required />
+                  </div>
+                  <div class="field">
+                    <label for="timeoff-reason">Reason code</label
+                    ><input
+                      id="timeoff-reason"
+                      required
+                      placeholder="Use a supported reason code"
+                    /><small>Reason codes are defined by the backend.</small>
+                  </div>
+                  <div class="field">
+                    <label for="timeoff-start-time">Start time (optional)</label
+                    ><input id="timeoff-start-time" type="time" />
+                  </div>
+                  <div class="field">
+                    <label for="timeoff-end-time">End time (optional)</label
+                    ><input id="timeoff-end-time" type="time" /><small
+                      >Leave both times empty to block the full day.</small
+                    >
+                  </div>
+                  <div class="field">
+                    <label for="timeoff-note">Note (optional)</label><input id="timeoff-note" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Save time off</button
+                  ><button
+                    class="button button--secondary"
+                    type="button"
+                    data-action="hide-timeoff-form"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <p style="margin: 12px 0 0">
+                  <span class="api-pill"
+                    >POST /api/staff/{staffUserId}/locations/{locationId}/time-off</span
+                  >
+                </p>
+              </form>
+            </section>
+            <div class="callout" style="margin-top: 15px">
+              <span class="callout-icon">i</span
+              ><span
+                >When updating recurring hours, replace the full week in one operation. Keep
+                date/time values in the location’s time zone and make unavailable days
+                explicit.</span
+              >
+            </div>
+          </section>
+
+          <section class="screen" id="screen-online" data-screen="online">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Manage <span>/</span> Online booking</div>
+                <h1>Your booking page</h1>
+                <p class="page-subtitle">
+                  Choose whether customers can book and share your public link.
+                </p>
+              </div>
+              <button class="button button--secondary" data-go="public-booking">
+                Preview as customer <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <div
+              class="dashboard-grid"
+              style="grid-template-columns: minmax(0, 1.2fr) minmax(270px, 0.8fr)"
+            >
+              <section class="card card-pad">
+                <div class="card-heading">
+                  <div>
+                    <h2>Booking availability</h2>
+                    <p>
+                      Customers can book only active service/location/staff combinations with open
+                      slots.
+                    </p>
+                  </div>
+                  <span class="api-pill">PublicBookingSettingsService</span>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-copy"
+                    ><strong>Accept online bookings</strong
+                    ><span>Enable the public booking flow for your organization.</span></span
+                  >
+                  <label class="switch"
+                    ><input
+                      type="checkbox"
+                      checked
+                      data-booking-toggle
+                      aria-label="Accept online bookings" /><span class="switch-track"></span
+                  ></label>
+                </div>
+                <div class="public-link-card">
+                  <div>
+                    <div class="public-link-card__label">Your public booking URL</div>
+                    <code>https://appointmenthub.example/book/northwind-wellness</code>
+                  </div>
+                  <button class="button button--secondary button--small" data-copy-link>
+                    Copy link
+                  </button>
+                </div>
+                <div class="callout" style="margin-top: 16px">
+                  <span class="callout-icon">✓</span
+                  ><span
+                    >The current API reads a backend-generated <code>publicSlug</code> and toggles
+                    only <code>isEnabled</code>. Treat the slug as read-only in this MVP.</span
+                  >
+                </div>
+                <div style="margin-top: 14px">
+                  <span class="api-pill">GET /api/organizations/me/public-booking</span
+                  ><span class="api-pill">PUT /api/organizations/me/public-booking</span>
+                </div>
+              </section>
+              <section class="card card-pad">
+                <div class="card-heading">
+                  <div>
+                    <h2>Before you share</h2>
+                    <p>Make sure a customer can complete the flow.</p>
+                  </div>
+                </div>
+                <ul class="setup-list">
+                  <li><span class="check-mark">✓</span>At least one active service</li>
+                  <li><span class="check-mark">✓</span>Price and duration set for a location</li>
+                  <li><span class="check-mark">✓</span>Staff assigned to the location</li>
+                  <li>
+                    <span class="check-mark check-mark--pending">4</span>Staff weekly schedule and
+                    location hours overlap
+                  </li>
+                  <li>
+                    <span class="check-mark check-mark--pending">5</span>Email verification sender
+                    configured for production
+                  </li>
+                </ul>
+                <div style="margin-top: 17px">
+                  <button class="button button--secondary button--small" data-go="schedule">
+                    Review availability setup
+                  </button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-public-booking" data-screen="public-booking">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Customer experience <span>/</span> Public booking</div>
+                <h1>Book an appointment</h1>
+                <p class="page-subtitle">
+                  A calm, focused three-step flow. Times are shown in the location’s time zone.
+                </p>
+              </div>
+              <span class="eyebrow-pill">Customer view · Public link</span>
+            </div>
+            <div class="booking-layout">
+              <section class="card booking-main-card">
+                <div class="booking-progress" aria-label="Booking progress">
+                  <span class="booking-progress-step is-current" data-step-indicator="1"
+                    ><span>1</span>Choose time</span
+                  ><span class="booking-progress-line"></span>
+                  <span class="booking-progress-step" data-step-indicator="2"
+                    ><span>2</span>Your details</span
+                  ><span class="booking-progress-line"></span>
+                  <span class="booking-progress-step" data-step-indicator="3"
+                    ><span>3</span>Verify email</span
+                  >
+                </div>
+
+                <div class="booking-stage is-active" data-booking-stage="1">
+                  <h2 class="stage-title">Choose a time</h2>
+                  <p class="stage-copy">
+                    Select a service, location, team member and date to see available times.
+                  </p>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="book-service">Service</label
+                      ><select id="book-service">
+                        <option data-price="$95.00">Initial consultation · 60 min</option>
+                        <option data-price="$55.00">Follow-up session · 30 min</option>
+                        <option data-price="$75.00">Wellness assessment · 45 min</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="book-location">Location</label
+                      ><select id="book-location">
+                        <option>Downtown studio</option>
+                        <option>Westside clinic</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="book-staff">Team member</label
+                      ><select id="book-staff">
+                        <option>Any available team member</option>
+                        <option>Maya Patel</option>
+                        <option>Jordan Kim</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="book-date">Date</label
+                      ><input id="book-date" type="date" value="2026-12-22" />
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      gap: 10px;
+                      margin-top: 15px;
+                    "
+                  >
+                    <strong style="font-size: 11px">Available times</strong>
+                    <span class="api-pill">PublicBookingService.publicBookingGetAvailability</span>
+                  </div>
+                  <div class="slot-grid" role="group" aria-label="Available appointment times">
+                    <button class="slot-button" aria-pressed="false" data-slot="9:00 AM">
+                      9:00 AM
+                    </button>
+                    <button class="slot-button" aria-pressed="false" data-slot="10:30 AM">
+                      10:30 AM
+                    </button>
+                    <button class="slot-button" aria-pressed="false" data-slot="11:00 AM">
+                      11:00 AM
+                    </button>
+                    <button class="slot-button" aria-pressed="false" data-slot="1:30 PM">
+                      1:30 PM
+                    </button>
+                    <button class="slot-button" aria-pressed="false" data-slot="2:30 PM">
+                      2:30 PM
+                    </button>
+                    <button class="slot-button" aria-pressed="false" data-slot="3:00 PM">
+                      3:00 PM
+                    </button>
+                  </div>
+                  <p class="tiny" style="margin: 10px 0 0">
+                    Times shown in America/Chicago. Select a slot to continue.
+                  </p>
+                  <div class="form-actions">
+                    <button class="button" data-action="booking-next" data-next="2" disabled>
+                      Continue with selected time <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="booking-stage" data-booking-stage="2">
+                  <h2 class="stage-title">Your details</h2>
+                  <p class="stage-copy">
+                    We’ll send an eight-digit verification code to confirm your email and hold this
+                    booking request.
+                  </p>
+                  <form id="customer-details-form">
+                    <div class="form-grid">
+                      <div class="field field--wide">
+                        <label for="customer-name">Full name</label
+                        ><input
+                          id="customer-name"
+                          autocomplete="name"
+                          required
+                          value="Jamie Rivera"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="customer-email">Email address</label
+                        ><input
+                          id="customer-email"
+                          type="email"
+                          autocomplete="email"
+                          required
+                          value="jamie@example.com"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="customer-phone">Phone number</label
+                        ><input
+                          id="customer-phone"
+                          type="tel"
+                          autocomplete="tel"
+                          required
+                          value="5551234567"
+                        />
+                      </div>
+                      <div class="field field--wide">
+                        <label for="customer-note">Note (optional)</label
+                        ><textarea
+                          id="customer-note"
+                          maxlength="500"
+                          placeholder="Anything you’d like us to know?"
+                        ></textarea
+                        ><small>Do not enter sensitive health or payment information.</small>
+                      </div>
+                    </div>
+                    <div class="form-actions">
+                      <button
+                        class="button button--secondary"
+                        type="button"
+                        data-action="booking-back"
+                        data-back="1"
+                      >
+                        Back</button
+                      ><button class="button" type="submit">Email me a verification code</button>
+                    </div>
+                  </form>
+                  <p class="tiny" style="margin: 9px 0 0">
+                    <span class="api-pill"
+                      >POST /api/public/organizations/{publicSlug}/booking/verifications</span
+                    >
+                  </p>
+                </div>
+
+                <div class="booking-stage" data-booking-stage="3">
+                  <h2 class="stage-title">Verify your email</h2>
+                  <p class="stage-copy">
+                    Enter the eight-digit code sent to
+                    <strong id="verify-email-preview">jamie@example.com</strong>.
+                  </p>
+                  <form id="verification-form">
+                    <div class="field" style="max-width: 290px">
+                      <label for="verification-code">Eight-digit verification code</label
+                      ><input
+                        id="verification-code"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        maxlength="8"
+                        pattern="[0-9]{8}"
+                        required
+                        placeholder="00000000"
+                      />
+                    </div>
+                    <p class="tiny" style="margin: 9px 0 0">
+                      The API returns the code expiration time. If it expires, request a new code
+                      through the documented flow.
+                    </p>
+                    <div class="form-actions">
+                      <button
+                        class="button button--secondary"
+                        type="button"
+                        data-action="booking-back"
+                        data-back="2"
+                      >
+                        Back</button
+                      ><button class="button" type="submit">Confirm appointment</button>
+                    </div>
+                  </form>
+                  <p class="tiny" style="margin: 9px 0 0">
+                    <span class="api-pill"
+                      >POST
+                      /api/public/organizations/{publicSlug}/booking/verifications/{verificationId}/confirm</span
+                    >
+                  </p>
+                </div>
+
+                <div class="booking-stage" data-booking-stage="4">
+                  <span class="confirmation-mark" aria-hidden="true">✓</span>
+                  <p class="eyebrow-pill" style="margin-bottom: 12px">You’re all set</p>
+                  <h2 class="stage-title">Appointment confirmed</h2>
+                  <p class="stage-copy">
+                    Your booking is confirmed. Keep the details below for your records.
+                  </p>
+                  <div class="summary-item">
+                    <span>Service</span><strong id="confirm-service">Initial consultation</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Date & time</span><strong id="confirm-date">Dec 22 · 9:00 AM</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Location</span><strong id="confirm-location">Downtown studio</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>Confirmation</span><strong>Appointment #10482</strong>
+                  </div>
+                  <div class="form-actions">
+                    <button class="button button--secondary" data-action="reset-booking">
+                      Return to booking preview
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="card booking-summary">
+                <div class="booking-summary__brand">
+                  <span class="brand-mark">ah</span><span>Northwind Wellness</span>
+                </div>
+                <p class="tiny" style="margin-bottom: 14px">Appointment summary</p>
+                <div class="summary-item">
+                  <span>Service</span><strong id="summary-service">Initial consultation</strong>
+                </div>
+                <div class="summary-item">
+                  <span>Duration</span><strong id="summary-duration">60 minutes</strong>
+                </div>
+                <div class="summary-item">
+                  <span>Location</span><strong id="summary-location">Downtown studio</strong>
+                </div>
+                <div class="summary-item">
+                  <span>Team member</span><strong id="summary-staff">Any available</strong>
+                </div>
+                <div class="summary-item">
+                  <span>Date & time</span><strong id="summary-datetime">Choose a slot</strong>
+                </div>
+                <div class="booking-total">
+                  <span>Total</span><strong id="summary-price">$95.00</strong>
+                </div>
+                <p class="tiny" style="margin: 13px 0 0">
+                  No payment is collected in this MVP. Final availability and booking are confirmed
+                  by the API.
+                </p>
+              </aside>
+            </div>
+            <div class="callout callout--amber" style="margin-top: 16px">
+              <span class="callout-icon">!</span
+              ><span
+                >This is a visual prototype with sample data, not a live booking. In the product,
+                display backend-provided options and slots only; show a useful recovery state for
+                rate limits, unavailable email verification and a slot that is no longer
+                available.</span
+              >
+            </div>
+          </section>
+
+          <section class="screen" id="screen-login" data-screen="login">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Account <span>/</span> Sign in</div>
+                <h1>Welcome back</h1>
+                <p class="page-subtitle">Sign in to manage your appointments and workspace.</p>
+              </div>
+              <span class="api-pill">AuthenticationService.authenticationLogin</span>
+            </div>
+            <section class="card auth-layout">
+              <div class="auth-aside">
+                <a
+                  class="brand"
+                  href="#dashboard"
+                  data-go="dashboard"
+                  style="padding: 0; color: #fff"
+                  ><span class="brand-mark">ah</span><span>AppointmentHub</span></a
+                >
+                <div>
+                  <h2>Make room for better care.</h2>
+                  <p>One calm place to manage your schedule, team and customer bookings.</p>
+                </div>
+                <div class="auth-art" aria-hidden="true">
+                  <div class="calendar-art">
+                    <div class="calendar-art__top"><span>This week</span><span>December</span></div>
+                    <div class="calendar-art__dots">
+                      <span>9:00</span><span>10:30</span><span>11:00</span><span>12:30</span
+                      ><span>9:30</span><span>10:00</span><span>1:00</span><span>2:00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="auth-form-panel">
+                <form
+                  class="auth-form mock-form"
+                  data-message="Sign-in preview only. Live sign-in calls AuthenticationService.authenticationLogin and stores the access token using the app's approved secure strategy."
+                >
+                  <p class="eyebrow">Your workspace</p>
+                  <h1>Sign in</h1>
+                  <p>Enter the email and password associated with your account.</p>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="login-email">Email address</label
+                      ><input
+                        id="login-email"
+                        type="email"
+                        autocomplete="username"
+                        required
+                        value="alex@northwind.example"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="login-password">Password</label
+                      ><input
+                        id="login-password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        value="northwind-demo"
+                      />
+                    </div>
+                    <details>
+                      <summary class="tiny">Choose a workspace (only if prompted)</summary>
+                      <div class="field" style="margin-top: 10px">
+                        <label for="login-org">Organization ID</label
+                        ><input
+                          id="login-org"
+                          inputmode="numeric"
+                          placeholder="Organization ID"
+                        /><small>LoginRequest.organizationId is optional.</small>
+                      </div>
+                    </details>
+                  </div>
+                  <div class="form-actions">
+                    <button class="button" type="submit">Sign in</button>
+                  </div>
+                  <div class="auth-switch">
+                    New to AppointmentHub?
+                    <button type="button" data-go="onboarding">Create a workspace</button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </section>
+
+          <section class="screen" id="screen-onboarding" data-screen="onboarding">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Account <span>/</span> Create workspace</div>
+                <h1>Set up your workspace</h1>
+                <p class="page-subtitle">
+                  Create the organization, owner account and first location together.
+                </p>
+              </div>
+              <span class="api-pill">OrganizationsService.organizationsRegister</span>
+            </div>
+            <div class="prototype-banner">
+              <span aria-hidden="true">i</span
+              ><span
+                >The registration API takes these fields in one request. After success, show the
+                returned organization/location IDs and continue to sign in; the registration
+                response does not itself contain an access token.</span
+              >
+            </div>
+            <form
+              class="card card-pad mock-form"
+              data-message="Registration preview only. On success, use the generated OrganizationRegistrationResult, then route to sign in."
+            >
+              <div class="card-heading">
+                <div>
+                  <h2>Business details</h2>
+                  <p>Tell us about your organization and the first place customers can visit.</p>
+                </div>
+                <span class="step-pill">Step 1 of 1</span>
+              </div>
+              <div class="form-grid form-grid--three">
+                <div class="field">
+                  <label for="org-name">Organization name</label
+                  ><input id="org-name" required value="Northwind Wellness" />
+                </div>
+                <div class="field">
+                  <label for="org-display-name">Display name</label
+                  ><input id="org-display-name" required value="Northwind Wellness" />
+                </div>
+                <div class="field">
+                  <label for="org-type">Business type</label
+                  ><input id="org-type" required value="Wellness" />
+                </div>
+                <div class="field">
+                  <label for="org-contact-email">Business contact email</label
+                  ><input
+                    id="org-contact-email"
+                    type="email"
+                    required
+                    value="hello@northwind.example"
+                  />
+                </div>
+                <div class="field">
+                  <label for="org-contact-phone">Business phone (optional)</label
+                  ><input id="org-contact-phone" type="tel" value="5550100" />
+                </div>
+                <div class="field">
+                  <label for="owner-name">Owner name</label
+                  ><input id="owner-name" required value="Alex Morgan" />
+                </div>
+                <div class="field">
+                  <label for="owner-email">Owner email</label
+                  ><input id="owner-email" type="email" required value="alex@northwind.example" />
+                </div>
+                <div class="field">
+                  <label for="owner-password">Create password</label
+                  ><input
+                    id="owner-password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    value="northwind-demo"
+                  />
+                </div>
+                <div class="field">
+                  <label for="first-location">First location name</label
+                  ><input id="first-location" required value="Downtown studio" />
+                </div>
+                <div class="field">
+                  <label for="first-location-timezone">Location time zone</label
+                  ><select id="first-location-timezone">
+                    <option>America/Chicago</option>
+                    <option>America/New_York</option>
+                    <option>America/Los_Angeles</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="first-location-country">Country code</label
+                  ><input id="first-location-country" value="US" maxlength="2" />
+                </div>
+                <div class="field field--wide">
+                  <label for="first-address">Street address</label
+                  ><input id="first-address" required value="18 Market Street" />
+                </div>
+                <div class="field">
+                  <label for="first-city">City</label
+                  ><input id="first-city" required value="Chicago" />
+                </div>
+                <div class="field">
+                  <label for="first-region">State / region</label
+                  ><input id="first-region" value="IL" />
+                </div>
+                <div class="field">
+                  <label for="first-postal">Postal code</label
+                  ><input id="first-postal" value="60601" />
+                </div>
+                <div class="field">
+                  <label for="first-contact-phone">Location phone (optional)</label
+                  ><input id="first-contact-phone" type="tel" />
+                </div>
+                <div class="field">
+                  <label for="first-address2">Address line 2 (optional)</label
+                  ><input id="first-address2" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="button" type="submit">
+                  Create workspace <span aria-hidden="true">→</span></button
+                ><button class="button button--secondary" type="button" data-go="login">
+                  I already have an account
+                </button>
+              </div>
+              <p class="tiny" style="margin: 13px 0 0">
+                <span class="api-pill">POST /api/organizations</span>
+                <span class="api-pill">RegisterOrganizationRequest</span>
+                <span class="api-pill">OrganizationRegistrationResult</span>
+              </p>
+            </form>
+          </section>
+
+          <section class="screen" id="screen-invite" data-screen="invite">
+            <div class="page-heading">
+              <div class="page-heading__copy">
+                <div class="breadcrumb">Account <span>/</span> Team invitation</div>
+                <h1>Join your team</h1>
+                <p class="page-subtitle">
+                  Accept an invitation from your organization and create your password.
+                </p>
+              </div>
+              <span class="api-pill">StaffService.staffAccept</span>
+            </div>
+            <section class="card card-pad" style="max-width: 650px">
+              <div class="callout" style="margin-bottom: 19px">
+                <span class="callout-icon">✉</span
+                ><span
+                  >You’re joining <strong>Northwind Wellness</strong>. Confirm your invitation token
+                  from the link you received.</span
+                >
+              </div>
+              <form
+                class="mock-form"
+                data-message="Invitation acceptance preview only. Live implementation posts token and password to StaffService.staffAccept."
+              >
+                <div class="form-grid">
+                  <div class="field field--wide">
+                    <label for="invite-token">Invitation token</label
+                    ><input
+                      id="invite-token"
+                      required
+                      placeholder="Paste the invitation token"
+                    /><small
+                      >Pass the token from the invite link securely; do not put it in analytics or
+                      logs.</small
+                    >
+                  </div>
+                  <div class="field">
+                    <label for="invite-new-password">Create password</label
+                    ><input
+                      id="invite-new-password"
+                      type="password"
+                      autocomplete="new-password"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="invite-confirm-password">Confirm password</label
+                    ><input
+                      id="invite-confirm-password"
+                      type="password"
+                      autocomplete="new-password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button" type="submit">Accept invitation</button
+                  ><button class="button button--secondary" type="button" data-go="login">
+                    Back to sign in
+                  </button>
+                </div>
+              </form>
+            </section>
+          </section>
+        </main>
+
+        <section class="blueprint" id="blueprint" aria-labelledby="blueprint-title">
+          <div class="blueprint-header">
+            <div>
+              <p class="eyebrow">Single-file product handoff</p>
+              <h2 id="blueprint-title">MVP flow, screen rules & API contract</h2>
+              <p style="max-width: 780px">
+                This section is the implementation source of truth inside the same file as the
+                click-through screens. It is based on the current AppointmentHub OpenAPI-generated
+                Angular client, not future assumptions.
+              </p>
+            </div>
+            <button class="button button--secondary" data-copy-prompt>Copy AI design brief</button>
+          </div>
+
+          <div class="prototype-banner">
+            <span aria-hidden="true">!</span>
+            <span
+              ><strong>Prototype boundary:</strong> all shown records and buttons are illustrative
+              mock data. This file is a design reference, does not call the API, and does not change
+              the Angular application.</span
+            >
+          </div>
+
+          <h3>1. Product promise and MVP boundary</h3>
+          <div class="blueprint-grid">
+            <div class="blueprint-panel">
+              <h3>Product promise</h3>
+              <p>
+                Help an appointment-based organization set up locations, services, staff and
+                availability; let customers discover real bookable slots and confirm a booking using
+                email verification.
+              </p>
+              <p>
+                <strong>Primary roles:</strong> organization owner, invited team member, public
+                customer. Render organization data from the authenticated current-organization API.
+                Use the backend role code to gate actions; do not invent role permissions.
+              </p>
+            </div>
+            <div class="blueprint-panel">
+              <h3>Included now / excluded until supported</h3>
+              <ul>
+                <li>
+                  Included: registration, login, organization context, location creation and hours,
+                  service/price/duration offers, staff invites/assignments, weekly schedule, time
+                  off, availability, appointment management, public-booking enablement, guest email
+                  verification.
+                </li>
+                <li>
+                  Not in this API: payments, guest account creation, customer self-service
+                  cancellation/rescheduling, password reset, calendar sync, notifications/inbox,
+                  location-address editing, changing the public slug, staff-profile editing,
+                  analytics/revenue reporting.
+                </li>
+                <li>
+                  Do not turn unsupported items into “working” buttons. Mark roadmap ideas clearly
+                  or omit them from the MVP screen.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>2. Complete user journeys</h3>
+          <div class="blueprint-grid">
+            <div class="blueprint-panel">
+              <h3>Owner: account to first public booking</h3>
+              <ol>
+                <li>
+                  <strong>Create workspace:</strong> submit organization, owner credentials, first
+                  location, address and time zone together using
+                  <code class="inline-code">OrganizationsService.organizationsRegister</code>. On
+                  success, retain returned IDs as needed and send the owner to sign in; the
+                  registration response is not a login token.
+                </li>
+                <li>
+                  <strong>Sign in:</strong> email/password (organization ID only if needed).
+                  Store/use the returned access token using the app’s approved auth mechanism. Load
+                  <code class="inline-code">organizationsGetCurrent</code>; show the current
+                  organization and locations.
+                </li>
+                <li>
+                  <strong>Configure location:</strong> review its time zone and set weekly opening
+                  intervals. Always edit business hours using the full weekday collection. Location
+                  address update is not supported by the current API.
+                </li>
+                <li>
+                  <strong>Create services:</strong> add name/description, then set a separate active
+                  offer for each location with price and duration. Make active state and
+                  location-level offer state visually distinct.
+                </li>
+                <li>
+                  <strong>Invite team:</strong> collect name, email, supported role code and
+                  location assignments. Team member follows the invitation link, submits token +
+                  password, then signs in.
+                </li>
+                <li>
+                  <strong>Set schedule:</strong> choose team member + location, set weekly work
+                  intervals, add/cancel time off, and preview API-computed availability for a
+                  selected service/date.
+                </li>
+                <li>
+                  <strong>Open public booking:</strong> read the server-generated slug,
+                  enable/disable booking, preview customer page, and share the canonical link. Do
+                  not allow slug edits in the UI.
+                </li>
+                <li>
+                  <strong>Run the business:</strong> filter appointments by date
+                  range/location/staff, manually create using a slot returned by availability, then
+                  cancel, complete or mark no-show through explicit confirmation.
+                </li>
+              </ol>
+            </div>
+            <div class="blueprint-panel">
+              <h3>Customer: public link to confirmation</h3>
+              <ol>
+                <li>
+                  Open <code class="inline-code">/book/{publicSlug}</code>; load available
+                  service/location/staff combinations. If disabled, invalid or empty, show a calm
+                  unavailable state with an owner-contact hint only when one is returned by the
+                  contract.
+                </li>
+                <li>
+                  Select location, service, team member and date. Request availability from the
+                  backend; show only returned slots and label their location time zone.
+                </li>
+                <li>
+                  Select one slot; show a compact summary (service, location, staff, date/time,
+                  price, duration). No payment is collected.
+                </li>
+                <li>
+                  Collect name, email, phone and optional note; request email verification. Keep the
+                  booking details if the request fails.
+                </li>
+                <li>
+                  Enter the 8-digit code before the API-provided expiration; confirm with the
+                  verification ID. Show actionable errors for invalid/expired code, rate limit,
+                  stale slot and email sender unavailable.
+                </li>
+                <li>
+                  On success, show the API appointment ID and confirmed appointment summary. Do not
+                  claim an email was sent unless the API says it succeeded.
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <h3>3. Screen inventory and design intent</h3>
+          <div class="blueprint-table-wrap">
+            <table class="blueprint-table">
+              <thead>
+                <tr>
+                  <th>Screen</th>
+                  <th>Primary job</th>
+                  <th>Key content / actions</th>
+                  <th>API source</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sign in</td>
+                  <td>Authenticate owner or staff</td>
+                  <td>Email, password, optional organization ID; loading/error states.</td>
+                  <td><code>AuthenticationService.authenticationLogin</code></td>
+                </tr>
+                <tr>
+                  <td>Create workspace</td>
+                  <td>Register complete first workspace</td>
+                  <td>
+                    Organization, owner, first location and IANA time-zone fields in one form.
+                  </td>
+                  <td><code>OrganizationsService.organizationsRegister</code></td>
+                </tr>
+                <tr>
+                  <td>Overview</td>
+                  <td>Orient the signed-in user</td>
+                  <td>
+                    Current organization, appointments, setup progress, booking link; avoid fake
+                    analytics.
+                  </td>
+                  <td>
+                    <code>organizationsGetCurrent</code>, <code>appointmentsGetAll</code>,
+                    <code>publicBookingSettingsGet</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Appointments</td>
+                  <td>Review and act on bookings</td>
+                  <td>
+                    Date range, location and staff filters; customer, service, time, status;
+                    create/cancel/complete/no-show.
+                  </td>
+                  <td><code>AppointmentsService</code> (6 methods)</td>
+                </tr>
+                <tr>
+                  <td>Services</td>
+                  <td>Set catalog and offers</td>
+                  <td>
+                    Name/description; active state; price/duration for each location; deactivate
+                    service/offer separately.
+                  </td>
+                  <td><code>OrganizationsService</code> service and service-location methods</td>
+                </tr>
+                <tr>
+                  <td>Locations & hours</td>
+                  <td>Define service locations and open intervals</td>
+                  <td>
+                    Address + time zone on create; full weekly opening hours. Do not imply address
+                    edits exist.
+                  </td>
+                  <td>
+                    <code>organizationsCreateLocation</code>,
+                    <code>organizationsGetBusinessHours</code>,
+                    <code>organizationsUpdateBusinessHours</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Team</td>
+                  <td>Invite and assign staff</td>
+                  <td>
+                    List, invite, location assignment, deactivate. Keep role choices constrained to
+                    backend-supported values.
+                  </td>
+                  <td><code>StaffService</code> (5 methods)</td>
+                </tr>
+                <tr>
+                  <td>Schedule & time off</td>
+                  <td>Calculate staff capacity</td>
+                  <td>Weekly intervals, time-off records, service/date availability preview.</td>
+                  <td>
+                    <code>StaffSchedulesService</code>, <code>StaffTimeOffService</code>,
+                    <code>StaffAvailabilityService</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Online booking settings</td>
+                  <td>Publish/unpublish public booking</td>
+                  <td>
+                    Enabled switch, read-only slug, copy link, preview and prerequisite checklist.
+                  </td>
+                  <td><code>PublicBookingSettingsService</code></td>
+                </tr>
+                <tr>
+                  <td>Customer booking</td>
+                  <td>Book and verify email</td>
+                  <td>
+                    Options → availability → customer details → code verification → confirmed
+                    appointment.
+                  </td>
+                  <td><code>PublicBookingService</code> (4 methods)</td>
+                </tr>
+                <tr>
+                  <td>Accept invitation</td>
+                  <td>Join an organization</td>
+                  <td>Invitation token + new password; never log/token-track the token.</td>
+                  <td><code>StaffService.staffAccept</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>4. Current generated API route map</h3>
+          <p>
+            The routes below are the current backend contract. The generated Angular methods and
+            DTOs under <code class="inline-code">frontend/src/app/api</code> are authoritative;
+            regenerate rather than hand-editing request URLs or model shapes.
+          </p>
+          <div class="blueprint-table-wrap">
+            <table class="blueprint-table">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>HTTP</th>
+                  <th>Route</th>
+                  <th>Generated client method</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Auth</td>
+                  <td>POST</td>
+                  <td><code>/api/auth/login</code></td>
+                  <td><code>AuthenticationService.authenticationLogin</code></td>
+                </tr>
+                <tr>
+                  <td>Registration</td>
+                  <td>POST</td>
+                  <td><code>/api/organizations</code></td>
+                  <td><code>OrganizationsService.organizationsRegister</code></td>
+                </tr>
+                <tr>
+                  <td>Organization</td>
+                  <td>GET</td>
+                  <td><code>/api/organizations/me</code></td>
+                  <td><code>organizationsGetCurrent</code></td>
+                </tr>
+                <tr>
+                  <td>Locations</td>
+                  <td>GET / POST</td>
+                  <td>
+                    <code>/api/organizations/me/locations/{locationId}</code> ·
+                    <code>/api/organizations/me/locations</code>
+                  </td>
+                  <td>
+                    <code>organizationsGetLocation</code> · <code>organizationsCreateLocation</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Business hours</td>
+                  <td>GET / PUT</td>
+                  <td><code>/api/organizations/me/locations/{locationId}/business-hours</code></td>
+                  <td>
+                    <code>organizationsGetBusinessHours</code> ·
+                    <code>organizationsUpdateBusinessHours</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Services</td>
+                  <td>GET / POST</td>
+                  <td><code>/api/organizations/me/services</code></td>
+                  <td>
+                    <code>organizationsGetServices</code> · <code>organizationsCreateService</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Service detail</td>
+                  <td>GET / PUT / DELETE</td>
+                  <td><code>/api/organizations/me/services/{serviceId}</code></td>
+                  <td>
+                    <code>organizationsGetService</code> · <code>organizationsUpdateService</code> ·
+                    <code>organizationsDeactivateService</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Service offer</td>
+                  <td>PUT / DELETE</td>
+                  <td>
+                    <code>/api/organizations/me/services/{serviceId}/locations/{locationId}</code>
+                  </td>
+                  <td>
+                    <code>organizationsSetServiceLocationOffer</code> ·
+                    <code>organizationsDeactivateServiceLocationOffer</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Public settings</td>
+                  <td>GET / PUT</td>
+                  <td><code>/api/organizations/me/public-booking</code></td>
+                  <td>
+                    <code>PublicBookingSettingsService.publicBookingSettingsGet</code> ·
+                    <code>publicBookingSettingsSetEnabled</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Staff</td>
+                  <td>GET / POST / POST / PUT / DELETE</td>
+                  <td>
+                    <code>/api/staff</code> · <code>/api/staff/invites</code> ·
+                    <code>/api/staff/accept</code> ·
+                    <code>/api/staff/{staffUserId}/locations</code> ·
+                    <code>/api/staff/{staffUserId}</code>
+                  </td>
+                  <td>
+                    <code>staffGetAll</code> · <code>staffInvite</code> · <code>staffAccept</code> ·
+                    <code>staffReplaceLocations</code> · <code>staffDeactivate</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Weekly schedule</td>
+                  <td>GET / PUT</td>
+                  <td><code>/api/staff/{staffUserId}/locations/{locationId}/schedule</code></td>
+                  <td>
+                    <code>StaffSchedulesService.staffSchedulesGet</code> ·
+                    <code>staffSchedulesReplace</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Time off</td>
+                  <td>GET / POST / GET / DELETE</td>
+                  <td>
+                    <code
+                      >/api/staff/{staffUserId}/locations/{locationId}/time-off[/{timeOffId}]</code
+                    >
+                  </td>
+                  <td><code>StaffTimeOffService</code> get-all/create/get/cancel</td>
+                </tr>
+                <tr>
+                  <td>Staff availability</td>
+                  <td>GET</td>
+                  <td>
+                    <code
+                      >/api/staff/{staffUserId}/locations/{locationId}/services/{serviceId}/availability</code
+                    >
+                  </td>
+                  <td><code>StaffAvailabilityService.staffAvailabilityGet</code></td>
+                </tr>
+                <tr>
+                  <td>Appointments</td>
+                  <td>GET / POST</td>
+                  <td><code>/api/appointments</code></td>
+                  <td>
+                    <code>AppointmentsService.appointmentsGetAll</code> ·
+                    <code>appointmentsCreate</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Appointment actions</td>
+                  <td>GET / DELETE / PATCH / PATCH</td>
+                  <td>
+                    <code>/api/appointments/{appointmentId}</code> · <code>/complete</code> ·
+                    <code>/no-show</code>
+                  </td>
+                  <td>
+                    <code>appointmentsGet</code> · <code>appointmentsCancel</code> ·
+                    <code>appointmentsComplete</code> · <code>appointmentsMarkNoShow</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Public options</td>
+                  <td>GET</td>
+                  <td><code>/api/public/organizations/{publicSlug}/booking/options</code></td>
+                  <td><code>PublicBookingService.publicBookingGetOptions</code></td>
+                </tr>
+                <tr>
+                  <td>Public availability</td>
+                  <td>GET</td>
+                  <td><code>/api/public/organizations/{publicSlug}/booking/availability</code></td>
+                  <td><code>publicBookingGetAvailability</code></td>
+                </tr>
+                <tr>
+                  <td>Request code</td>
+                  <td>POST</td>
+                  <td><code>/api/public/organizations/{publicSlug}/booking/verifications</code></td>
+                  <td><code>publicBookingRequestVerification</code></td>
+                </tr>
+                <tr>
+                  <td>Confirm booking</td>
+                  <td>POST</td>
+                  <td>
+                    <code
+                      >/api/public/organizations/{publicSlug}/booking/verifications/{verificationId}/confirm</code
+                    >
+                  </td>
+                  <td><code>publicBookingConfirmVerification</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>5. Visual system — preserve these decisions</h3>
+          <div class="blueprint-grid">
+            <div class="blueprint-panel">
+              <h3>Color & typography</h3>
+              <ul>
+                <li>
+                  Canvas <code class="inline-code">#f7f8f6</code>; white surfaces; primary teal
+                  <code class="inline-code">#2f6864</code>; dark teal
+                  <code class="inline-code">#245550</code>; body ink
+                  <code class="inline-code">#1d2b29</code>; muted copy
+                  <code class="inline-code">#6b7976</code>.
+                </li>
+                <li>
+                  Mint is a quiet highlight, not a full-bleed page color. Amber communicates
+                  pending/attention; red is reserved for destructive/error states; green denotes
+                  confirmed/success.
+                </li>
+                <li>
+                  Use a system sans stack (no remote font dependency), compact labels, readable body
+                  text, and generous line height. Headings use tight negative tracking, not
+                  all-caps.
+                </li>
+                <li>
+                  Brand mark is a small rounded teal tile with lowercase “ah”. Keep the existing
+                  AppointmentHub name and tone.
+                </li>
+              </ul>
+            </div>
+            <div class="blueprint-panel">
+              <h3>Spacing, surfaces & shared components</h3>
+              <ul>
+                <li>
+                  Page canvas remains pale and calm; cards are white with a 1px soft border, 16–18px
+                  radius and subtle shadow. Avoid thick borders and excessive nested cards.
+                </li>
+                <li>
+                  Primary buttons are teal, at least 44–48px high and rounded about 11–12px.
+                  Secondary buttons are white with a soft outline. Destructive actions use a clear
+                  warning/confirmation state.
+                </li>
+                <li>
+                  Forms use visible labels, consistent 42–48px controls, inline help/errors, grouped
+                  fields, and one obvious primary action per form.
+                </li>
+                <li>
+                  For Angular implementation, reuse the existing
+                  <code class="inline-code">appointmenthub-ui</code> AhButton, AhTextField,
+                  AhSelectField, AhNotice and AhDataTable. Do not make feature-specific base
+                  controls.
+                </li>
+                <li>
+                  Desktop uses a persistent left rail and constrained content. Tablet/mobile
+                  collapses navigation to a horizontal scroll row; tables may scroll horizontally;
+                  forms become one column.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>6. Interaction, error and accessibility rules</h3>
+          <div class="blueprint-grid">
+            <div class="blueprint-panel">
+              <h3>Reliable interaction states</h3>
+              <ul>
+                <li>
+                  Every API-backed screen has loading, success, empty and error states. Keep
+                  filter/form values after failures and provide an explicit retry.
+                </li>
+                <li>
+                  Use skeletons or concise loading text; disable only the active submit action;
+                  prevent duplicate writes. Never show a success state after a failed request.
+                </li>
+                <li>
+                  Map RFC Problem Details to a clear notice. Keep field validation adjacent to
+                  fields; map 429 to a retry-later message; public email-code setup can return 503
+                  and must explain that verification is temporarily unavailable.
+                </li>
+                <li>
+                  Confirm irreversible actions (deactivate, cancel, no-show). Keep service
+                  deactivation distinct from removing a service at one location.
+                </li>
+                <li>
+                  Display all appointment time values in the relevant location time zone. Preserve
+                  ISO date/time semantics when sending generated DTOs.
+                </li>
+              </ul>
+            </div>
+            <div class="blueprint-panel">
+              <h3>Accessibility and privacy</h3>
+              <ul>
+                <li>
+                  Use semantic headings, real labels, keyboard-operable controls, visible focus
+                  rings, adequate contrast and non-color status labels.
+                </li>
+                <li>
+                  Provide accessible names for icon-only buttons. Announce loading, errors and
+                  booking success through a live region.
+                </li>
+                <li>
+                  Do not expose password, access token, verification code or invitation token in
+                  logs, URLs beyond the required invitation link, analytics, or screenshots.
+                </li>
+                <li>
+                  Only collect customer name, email, phone and optional note as defined by the guest
+                  booking request. Do not imply payment or medical-record handling.
+                </li>
+                <li>
+                  Respect reduced-motion preference and keep the booking flow usable at narrow
+                  mobile widths.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>7. Ready-to-use AI implementation instruction</h3>
+          <div class="prompt-box">
+            <button class="button button--secondary button--small prompt-copy" data-copy-prompt>
+              Copy
+            </button>
+            <pre id="ai-prompt">
+Use this single HTML file as the canonical AppointmentHub MVP product and visual specification. First inspect the current Angular app, shared appointmenthub-ui library, generated OpenAPI client, and backend DTOs. Implement only flows supported by the current API. Keep the visual language consistent with this file: pale sage canvas, white rounded cards, teal primary actions, restrained mint/amber/red statuses, system typography, clear spacing, and responsive left-rail-to-mobile navigation. Reuse shared Ah* components; never hand-write API URLs or duplicate generated models. Use generated services and generated DTOs from frontend/src/app/api, preserving API error semantics and loading/empty/error states. Implement the journeys and screen inventory in this file in the documented order. Do not fabricate payments, customer self-service cancellation, password reset, profile editing, editable public slug, analytics, or any other unsupported capability. Before changing the design system, explain why the current pattern cannot satisfy a concrete requirement. Keep accessible labels, keyboard focus, responsive layouts, and honest success/error feedback. Treat example names, IDs, dates, prices and appointments in the prototype as fixture data only; never hardcode them in production behavior.</pre>
+          </div>
+          <p class="screen-reader-note" style="margin: 12px 0 0">
+            Contract coverage in this handoff: 38 current operations grouped into 9 generated
+            Angular services. Regenerate the API client after backend changes; then update this one
+            file if the product flow or design system intentionally changes.
+          </p>
+        </section>
+
+        <footer
+          style="padding: 0 24px 24px; color: var(--muted); font-size: 10px; text-align: center"
+        >
+          AppointmentHub · MVP design blueprint · Sample data only · No API calls from this file
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const titles = {
+          dashboard: 'Overview',
+          appointments: 'Appointments',
+          services: 'Services',
+          locations: 'Locations',
+          team: 'Your team',
+          schedule: 'Schedule & time off',
+          online: 'Online booking',
+          'public-booking': 'Customer booking preview',
+          login: 'Sign in',
+          onboarding: 'Create workspace',
+          invite: 'Accept team invite',
+        };
+        const screens = [...document.querySelectorAll('[data-screen]')];
+        const navItems = [...document.querySelectorAll('[data-nav]')];
+        const toast = document.querySelector('#toast');
+        let toastTimer;
+        let selectedSlot = '';
+
+        function showToast(message) {
+          toast.textContent = message;
+          toast.classList.add('is-visible');
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => {
+            toast.classList.remove('is-visible');
+          }, 3200);
+        }
+
+        function showScreen(name) {
+          const target = screens.find((screen) => screen.dataset.screen === name);
+          if (!target) return;
+          screens.forEach((screen) => {
+            screen.classList.toggle('is-active', screen === target);
+          });
+          navItems.forEach((item) => {
+            if (item.dataset.nav === name) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+          });
+          document.title = `AppointmentHub — ${titles[name] || 'MVP blueprint'}`;
+          if (window.matchMedia('(max-width: 850px)').matches) {
+            document.querySelector('.main-content').scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+
+        function showBookingStage(stage) {
+          document.querySelectorAll('[data-booking-stage]').forEach((item) => {
+            item.classList.toggle('is-active', item.dataset.bookingStage === String(stage));
+          });
+          document.querySelectorAll('[data-step-indicator]').forEach((item) => {
+            const step = Number(item.dataset.stepIndicator);
+            item.classList.toggle('is-current', step === Number(stage));
+            item.classList.toggle('is-done', step < Number(stage));
+          });
+        }
+
+        document.addEventListener('click', (event) => {
+          const nav = event.target.closest('[data-nav]');
+          if (nav) {
+            showScreen(nav.dataset.nav);
+            return;
+          }
+
+          const go = event.target.closest('[data-go]');
+          if (go) {
+            event.preventDefault();
+            showScreen(go.dataset.go);
+            return;
+          }
+
+          const action = event.target.closest('[data-action]');
+          if (action) {
+            const name = action.dataset.action;
+            if (name === 'go-new-appointment') {
+              showScreen('appointments');
+              document.querySelector('#appointment-form').hidden = false;
+            }
+            if (name === 'show-appointment-form')
+              document.querySelector('#appointment-form').hidden = false;
+            if (name === 'hide-appointment-form')
+              document.querySelector('#appointment-form').hidden = true;
+            if (name === 'show-service-form')
+              document.querySelector('#service-form').hidden = false;
+            if (name === 'hide-service-form') document.querySelector('#service-form').hidden = true;
+            if (name === 'show-location-form')
+              document.querySelector('#location-form').hidden = false;
+            if (name === 'hide-location-form')
+              document.querySelector('#location-form').hidden = true;
+            if (name === 'show-invite-form') document.querySelector('#invite-form').hidden = false;
+            if (name === 'hide-invite-form') document.querySelector('#invite-form').hidden = true;
+            if (name === 'show-timeoff-form') {
+              document.querySelector('[data-panel="timeoff"]').click();
+              document.querySelector('#timeoff-form').hidden = false;
+            }
+            if (name === 'hide-timeoff-form') document.querySelector('#timeoff-form').hidden = true;
+            if (name === 'booking-next' && selectedSlot) showBookingStage(action.dataset.next);
+            if (name === 'booking-back') showBookingStage(action.dataset.back);
+            if (name === 'reset-booking') {
+              selectedSlot = '';
+              document
+                .querySelectorAll('[data-slot]')
+                .forEach((slot) => slot.setAttribute('aria-pressed', 'false'));
+              document.querySelector('[data-action="booking-next"]').disabled = true;
+              showBookingStage(1);
+            }
+            if (name === 'schedule-tab') {
+              document
+                .querySelectorAll("[data-action='schedule-tab']")
+                .forEach((tab) => tab.setAttribute('aria-selected', String(tab === action)));
+              document.querySelectorAll('[data-schedule-panel]').forEach((panel) => {
+                panel.hidden = panel.dataset.schedulePanel !== action.dataset.panel;
+              });
+            }
+            if (name === 'mock-save-hours')
+              showToast(
+                'Prototype only — live UI saves the complete business-hours week through the generated API client.',
+              );
+            if (name === 'mock-save-schedule')
+              showToast(
+                'Prototype only — live UI replaces the weekly schedule through StaffSchedulesService.',
+              );
+            if (name === 'mock-cancel-time-off')
+              showToast(
+                'Prototype only — live UI confirms before cancelling this time-off record.',
+              );
+            if (name === 'mock-check-availability')
+              showToast(
+                'Prototype only — live UI requests API-computed availability for these filters.',
+              );
+            if (name === 'mock-complete')
+              showToast('Prototype action — confirm, then call appointmentsComplete.');
+            if (name === 'mock-no-show')
+              showToast('Prototype action — confirm, then call appointmentsMarkNoShow.');
+            if (name === 'mock-cancel')
+              showToast('Prototype action — confirm, then call appointmentsCancel.');
+            if (name === 'mock-edit-service')
+              showToast(
+                'Prototype only — live UI loads the service and updates it with the generated DTO.',
+              );
+            if (name === 'mock-deactivate-service')
+              showToast('Prototype action — confirm before deactivating the service.');
+            if (name === 'mock-edit-team')
+              showToast(
+                'Prototype action — use supported location assignment or deactivation only.',
+              );
+            if (name === 'select-location') {
+              document.querySelectorAll('.location-choice').forEach((button) => {
+                button.style.borderColor = button === action ? '#bbd2c8' : 'var(--line)';
+                button.style.background = button === action ? '#f5faf6' : '#fff';
+              });
+              showToast('Location selected in the screen prototype.');
+            }
+          }
+
+          const slot = event.target.closest('[data-slot]');
+          if (slot) {
+            document
+              .querySelectorAll('[data-slot]')
+              .forEach((item) => item.setAttribute('aria-pressed', String(item === slot)));
+            selectedSlot = slot.dataset.slot;
+            document.querySelector('[data-action="booking-next"]').disabled = false;
+            document.querySelector('#summary-datetime').textContent =
+              `${document.querySelector('#book-date').value || 'Selected date'} · ${selectedSlot}`;
+            document.querySelector('#confirm-date').textContent =
+              `${document.querySelector('#book-date').value || 'Dec 22'} · ${selectedSlot}`;
+            showToast(`${selectedSlot} selected. Continue to enter your details.`);
+          }
+
+          const copy = event.target.closest('[data-copy-link]');
+          if (copy) {
+            const text = 'https://appointmenthub.example/book/northwind-wellness';
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(text).then(
+                () => showToast('Sample booking link copied.'),
+                () => showToast(text),
+              );
+            } else {
+              showToast(text);
+            }
+          }
+
+          if (event.target.closest('[data-copy-prompt]')) {
+            const prompt = document.querySelector('#ai-prompt').textContent.trim();
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(prompt).then(
+                () => showToast('AI design brief copied.'),
+                () => showToast('Select and copy the AI design brief from the green panel.'),
+              );
+            } else {
+              showToast('Select and copy the AI design brief from the green panel.');
+            }
+          }
+        });
+
+        document.addEventListener('submit', (event) => {
+          const form = event.target.closest('.mock-form');
+          if (form) {
+            event.preventDefault();
+            showToast(form.dataset.message || 'Prototype only — no API request was sent.');
+            if (form.closest('#screen-onboarding')) {
+              window.setTimeout(() => showScreen('login'), 850);
+            }
+            if (form.closest('#screen-invite')) {
+              window.setTimeout(() => showScreen('login'), 850);
+            }
+            return;
+          }
+
+          if (event.target.id === 'customer-details-form') {
+            event.preventDefault();
+            document.querySelector('#verify-email-preview').textContent =
+              document.querySelector('#customer-email').value;
+            showBookingStage(3);
+            showToast('Prototype only — live UI requests a verification code from the API.');
+          }
+
+          if (event.target.id === 'verification-form') {
+            event.preventDefault();
+            const code = document.querySelector('#verification-code').value;
+            if (!/^[0-9]{8}$/.test(code)) {
+              document.querySelector('#verification-code').focus();
+              showToast('Enter the eight-digit code from your email.');
+              return;
+            }
+            document.querySelector('#confirm-service').textContent = document
+              .querySelector('#book-service')
+              .selectedOptions[0].textContent.split(' · ')[0];
+            document.querySelector('#confirm-location').textContent =
+              document.querySelector('#book-location').value;
+            showBookingStage(4);
+            showToast(
+              'Prototype only — live UI confirms with the generated client and API response.',
+            );
+          }
+        });
+
+        document.querySelectorAll('[data-booking-toggle]').forEach((toggle) => {
+          toggle.addEventListener('change', () => {
+            showToast(
+              `Prototype only — live UI saves isEnabled: ${toggle.checked} using PublicBookingSettingsService.`,
+            );
+          });
+        });
+
+        ['book-service', 'book-location', 'book-staff'].forEach((id) => {
+          document.querySelector(`#${id}`).addEventListener('change', () => {
+            const service = document.querySelector('#book-service').selectedOptions[0].textContent;
+            const location = document.querySelector('#book-location').value;
+            const staff = document.querySelector('#book-staff').value;
+            document.querySelector('#summary-service').textContent = service.split(' · ')[0];
+            document.querySelector('#summary-duration').textContent =
+              service.split(' · ')[1] || '60 minutes';
+            document.querySelector('#summary-price').textContent =
+              document.querySelector('#book-service').selectedOptions[0].dataset.price || '$95.00';
+            document.querySelector('#summary-location').textContent = location;
+            document.querySelector('#summary-staff').textContent = staff;
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
