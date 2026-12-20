@@ -181,7 +181,37 @@ builder.Services.AddValidatorsFromAssemblyContaining<RequestGuestBookingVerifica
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddOperationTransformer((operation, context, _) =>
+    {
+        var routeValues = context.Description.ActionDescriptor.RouteValues;
+        if (string.IsNullOrWhiteSpace(operation.OperationId) &&
+            routeValues.TryGetValue("controller", out var controllerName) &&
+            routeValues.TryGetValue("action", out var actionName))
+        {
+            operation.OperationId = $"{controllerName}_{actionName}";
+        }
+
+        if (operation.RequestBody?.Content is { } requestContent)
+        {
+            KeepJsonMediaTypes(requestContent);
+        }
+
+        if (operation.Responses is not null)
+        {
+            foreach (var response in operation.Responses.Values)
+            {
+                if (response.Content is { } responseContent)
+                {
+                    KeepJsonMediaTypes(responseContent);
+                }
+            }
+        }
+
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -206,3 +236,23 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static void KeepJsonMediaTypes<T>(IDictionary<string, T> content)
+{
+    var supported = content
+        .Where(pair =>
+            pair.Key.Equals("application/json", StringComparison.OrdinalIgnoreCase) ||
+            pair.Key.Equals("application/problem+json", StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+
+    if (supported.Length == 0)
+    {
+        return;
+    }
+
+    content.Clear();
+    foreach (var mediaType in supported)
+    {
+        content.Add(mediaType.Key, mediaType.Value);
+    }
+}
