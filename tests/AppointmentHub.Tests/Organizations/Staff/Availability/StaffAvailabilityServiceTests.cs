@@ -214,5 +214,14 @@ public sealed class StaffAvailabilityServiceTests
             RequestedScope = (userId, organizationId, staffUserId, locationId, serviceId);
             return Task.FromResult(Data);
         }
+
+        public Task<StaffAvailabilityData?> GetPublicAsync(
+            string publicSlug,
+            long staffUserId,
+            long locationId,
+            long serviceId,
+            DateOnly date,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Data);
     }
 }

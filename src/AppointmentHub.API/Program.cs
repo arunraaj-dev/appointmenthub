@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using AppointmentHub.API.Middleware;
 using AppointmentHub.Application.Authentication.Login.Repositories;
 using AppointmentHub.Application.Authentication.Login.Security;
@@ -30,6 +31,9 @@ using AppointmentHub.Application.Organizations.Staff.Availability.Services;
 using AppointmentHub.Application.Organizations.Appointments.Repositories;
 using AppointmentHub.Application.Organizations.Appointments.Services;
 using AppointmentHub.Application.Organizations.Appointments.Validators;
+using AppointmentHub.Application.Organizations.Bookings.Repositories;
+using AppointmentHub.Application.Organizations.Bookings.Services;
+using AppointmentHub.Application.Organizations.Bookings.Validators;
 using AppointmentHub.Application.Security;
 using AppointmentHub.Application.Organizations.Registration.Services;
 using AppointmentHub.Application.Organizations.Registration.Validators;
@@ -40,6 +44,7 @@ using AppointmentHub.Infrastructure.Organizations.BusinessHours;
 using AppointmentHub.Infrastructure.Organizations.Locations;
 using AppointmentHub.Infrastructure.Organizations.Services;
 using AppointmentHub.Infrastructure.Organizations.Appointments;
+using AppointmentHub.Infrastructure.Organizations.Bookings;
 using AppointmentHub.Infrastructure.Organizations.Staff;
 using AppointmentHub.Infrastructure.Security;
 using FluentValidation;
@@ -81,6 +86,42 @@ builder.Services
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.ContentType = "application/problem+json";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new Microsoft.AspNetCore.Mvc.ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Too Many Requests",
+                Detail = "Too many public booking requests were received. Try again later."
+            },
+            cancellationToken);
+    };
+    options.AddPolicy("PublicBookingRead", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 120,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+    options.AddPolicy("GuestBookingWrite", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 10,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(15)
+            }));
+});
 
 builder.Services.AddScoped<IAuthenticationRepository>(
     _ => new AuthenticationRepository(connectionString));
@@ -115,6 +156,14 @@ builder.Services.AddScoped<IStaffAvailabilityService, StaffAvailabilityService>(
 builder.Services.AddScoped<IAppointmentRepository>(
     _ => new AppointmentRepository(connectionString));
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IPublicBookingRepository>(
+    _ => new PublicBookingRepository(connectionString));
+builder.Services.AddScoped<IPublicBookingService, PublicBookingService>();
+builder.Services.AddScoped<IGuestBookingEmailSender>(serviceProvider =>
+    builder.Environment.IsDevelopment()
+        ? new DevelopmentGuestBookingEmailSender(
+            serviceProvider.GetRequiredService<ILogger<DevelopmentGuestBookingEmailSender>>())
+        : new UnconfiguredGuestBookingEmailSender());
 builder.Services.AddScoped<IOrganizationRegistrationRepository>(
     _ => new OrganizationRegistrationRepository(connectionString));
 builder.Services.AddScoped<IOrganizationRegistrationService, OrganizationRegistrationService>();
@@ -128,6 +177,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<InviteStaffRequestValidator
 builder.Services.AddValidatorsFromAssemblyContaining<ReplaceStaffWeeklyScheduleRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateStaffTimeOffRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateAppointmentRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<RequestGuestBookingVerificationRequestValidator>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -148,6 +198,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

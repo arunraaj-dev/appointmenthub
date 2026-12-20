@@ -1,5 +1,6 @@
 @baseUrl = https://localhost:7114
 @accessToken = paste-a-valid-login-access-token-here
+@publicSlug = org-1
 
 ### Register an organization
 # Replace the placeholder email before sending. This creates real database records.
@@ -175,6 +176,59 @@ Authorization: Bearer {{accessToken}}
 ### Mark a scheduled appointment as a no-show
 PATCH {{baseUrl}}/api/appointments/1/no-show
 Authorization: Bearer {{accessToken}}
+
+### Get public booking settings for the authenticated organization
+GET {{baseUrl}}/api/organizations/me/public-booking
+Authorization: Bearer {{accessToken}}
+
+### Enable public guest booking for the organization
+PUT {{baseUrl}}/api/organizations/me/public-booking
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "isEnabled": true
+}
+
+### List public locations, services, offers, and assigned staff
+GET {{baseUrl}}/api/public/organizations/{{publicSlug}}/booking/options
+
+### Get public available slots for a specific staff member
+GET {{baseUrl}}/api/public/organizations/{{publicSlug}}/booking/availability?staffUserId=10002&locationId=2&serviceId=1&date=2026-12-28&slotIntervalMinutes=15
+
+### Request a guest booking email verification code
+POST {{baseUrl}}/api/public/organizations/{{publicSlug}}/booking/verifications
+Content-Type: application/json
+
+{
+  "staffUserId": 10002,
+  "locationId": 2,
+  "serviceId": 1,
+  "date": "2026-12-28",
+  "startsAt": "09:00:00",
+  "customerName": "Guest Customer",
+  "customerPhone": "+919000000000",
+  "customerEmail": "guest@example.invalid",
+  "note": "Guest self-service booking"
+}
+
+### Confirm guest booking with the email code
+# Replace the placeholder verificationId with the ID from the 202 response.
+POST {{baseUrl}}/api/public/organizations/{{publicSlug}}/booking/verifications/00000000-0000-0000-0000-000000000000/confirm
+Content-Type: application/json
+
+{
+  "code": "paste-the-eight-digit-code-from-the-development-log"
+}
+
+### Disable public guest booking
+PUT {{baseUrl}}/api/organizations/me/public-booking
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "isEnabled": false
+}
 
 ### Create an additional location (Owner or Admin)
 POST {{baseUrl}}/api/organizations/me/locations
