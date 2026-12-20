@@ -13,4 +13,13 @@ public interface IStaffAvailabilityService
         DateOnly date,
         int slotIntervalMinutes,
         CancellationToken cancellationToken);
+
+    Task<AvailabilityResponse?> GetPublicAsync(
+        string publicSlug,
+        long staffUserId,
+        long locationId,
+        long serviceId,
+        DateOnly date,
+        int slotIntervalMinutes,
+        CancellationToken cancellationToken);
 }

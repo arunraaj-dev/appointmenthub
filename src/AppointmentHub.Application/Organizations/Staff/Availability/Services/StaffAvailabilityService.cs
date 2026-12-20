@@ -41,6 +41,45 @@ public sealed class StaffAvailabilityService(IStaffAvailabilityRepository reposi
             return null;
         }
 
+        return BuildResponse(data, date, slotIntervalMinutes);
+    }
+
+    public async Task<AvailabilityResponse?> GetPublicAsync(
+        string publicSlug,
+        long staffUserId,
+        long locationId,
+        long serviceId,
+        DateOnly date,
+        int slotIntervalMinutes,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(publicSlug) ||
+            staffUserId <= 0 ||
+            locationId <= 0 ||
+            serviceId <= 0 ||
+            date == default ||
+            date == DateOnly.MaxValue ||
+            slotIntervalMinutes is < 5 or > 60)
+        {
+            return null;
+        }
+
+        var data = await repository.GetPublicAsync(
+            publicSlug,
+            staffUserId,
+            locationId,
+            serviceId,
+            date,
+            cancellationToken);
+
+        return data is null ? null : BuildResponse(data, date, slotIntervalMinutes);
+    }
+
+    private static AvailabilityResponse BuildResponse(
+        StaffAvailabilityData data,
+        DateOnly date,
+        int slotIntervalMinutes)
+    {
         var dayOfWeek = (byte)((((int)date.DayOfWeek) + 6) % 7 + 1);
         var locationWindows = data.LocationHours
             .Where(interval => interval.DayOfWeek == dayOfWeek)

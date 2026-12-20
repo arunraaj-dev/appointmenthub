@@ -2,6 +2,7 @@ using AppointmentHub.Application.Organizations.Registration.Exceptions;
 using AppointmentHub.Application.Authentication.Login.Exceptions;
 using AppointmentHub.Application.Organizations.Staff.TimeOff.Exceptions;
 using AppointmentHub.Application.Organizations.Appointments.Exceptions;
+using AppointmentHub.Application.Organizations.Bookings.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -97,6 +98,48 @@ public sealed class ApiExceptionHandler(
                 Status = StatusCodes.Status409Conflict,
                 Title = "Conflict",
                 Detail = "Only scheduled appointments can change status.",
+                Instance = httpContext.Request.Path
+            };
+        }
+        else if (exception is GuestBookingRateLimitException)
+        {
+            logger.LogInformation(
+                "Guest booking verification rate limit reached at {Path}.",
+                httpContext.Request.Path);
+
+            problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Too Many Requests",
+                Detail = "Too many verification codes were requested. Try again later.",
+                Instance = httpContext.Request.Path
+            };
+        }
+        else if (exception is GuestBookingCodeException)
+        {
+            logger.LogInformation(
+                "Guest booking verification code rejected at {Path}.",
+                httpContext.Request.Path);
+
+            problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid verification code",
+                Detail = "The verification code is incorrect or has exceeded the allowed attempts.",
+                Instance = httpContext.Request.Path
+            };
+        }
+        else if (exception is GuestBookingEmailNotConfiguredException)
+        {
+            logger.LogError(
+                "Guest booking email delivery is not configured for {Path}.",
+                httpContext.Request.Path);
+
+            problemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status503ServiceUnavailable,
+                Title = "Service Unavailable",
+                Detail = "Guest booking email verification is temporarily unavailable.",
                 Instance = httpContext.Request.Path
             };
         }

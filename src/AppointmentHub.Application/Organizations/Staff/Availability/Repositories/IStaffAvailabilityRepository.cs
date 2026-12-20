@@ -10,4 +10,12 @@ public interface IStaffAvailabilityRepository
         long serviceId,
         DateOnly date,
         CancellationToken cancellationToken);
+
+    Task<StaffAvailabilityData?> GetPublicAsync(
+        string publicSlug,
+        long staffUserId,
+        long locationId,
+        long serviceId,
+        DateOnly date,
+        CancellationToken cancellationToken);
 }
