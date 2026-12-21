@@ -7,7 +7,7 @@ TestResults/
 *.userosscache
 *.sln.docstates
 
-src/AppointmentHub.API/appsettings.Development.json
+backend/src/AppointmentHub.API/appsettings.Development.json
 **/appsettings.Local.json
 **/appsettings.*.local.json
 .env

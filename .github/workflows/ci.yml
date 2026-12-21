@@ -26,10 +26,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore AppointmentHub.sln
+        run: dotnet restore backend/AppointmentHub.sln
 
       - name: Build
-        run: dotnet build AppointmentHub.sln --configuration Release --no-restore
+        run: dotnet build backend/AppointmentHub.sln --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test AppointmentHub.sln --configuration Release --no-build --no-restore
+        run: dotnet test backend/AppointmentHub.sln --configuration Release --no-build --no-restore
