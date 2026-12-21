@@ -7,12 +7,14 @@ const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = resolve(frontendRoot, '..');
 const apiProject = resolve(
   repositoryRoot,
+  'backend',
   'src',
   'AppointmentHub.API',
   'AppointmentHub.API.csproj',
 );
 const openApiDocument = resolve(
   repositoryRoot,
+  'backend',
   'src',
   'AppointmentHub.API',
   'obj',
